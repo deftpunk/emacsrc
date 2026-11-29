@@ -927,9 +927,23 @@ Virtually every program out there will delete the selected/highlighted text as s
     :hook (after-init . delete-selection-mode))
 #+end_src
 
-**** visible-mark
+**** [[https://codeberg.org/ideasman42/emacs-visible-mark][visible-mark]]
 
+Minor mode to highlight the mark(s) in the buffer.
 
+#+begin_src emacs-lisp
+  (use-package visible-mark
+    :custom
+    (visible-mark-max 2)
+    (visible-mark-faces '(visible-mark-face1 visible-mark-face2))
+    :init
+    (defface visible-mark-active ;; put this before (require 'visible-mark)
+      '((((type tty) (class mono)) (:inverse-video t))
+        (t (:background "magenta")))
+      "Custom face for the active mark.")
+    :config
+    (global-visible-mark-mode 1))
+#+end_src
 
 *** display and user interface
 
@@ -1913,6 +1927,8 @@ o - maximize current window
     "I want to kill a buffer in the other window, even if I don't really
   know what will take its place."
     (kill-buffer (window-buffer window)))
+
+  ;; NOTE: If the buffer to kill is a Help buffer, do help-close?
 
   (use-package ace-window
     :bind

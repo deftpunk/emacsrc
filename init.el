@@ -363,6 +363,18 @@
   :ensure nil ; no need to install it as it is built-in
   :hook (after-init . delete-selection-mode))
 
+(use-package visible-mark
+  :custom
+  (visible-mark-max 2)
+  (visible-mark-faces '(visible-mark-face1 visible-mark-face2))
+  :init
+  (defface visible-mark-active ;; put this before (require 'visible-mark)
+    '((((type tty) (class mono)) (:inverse-video t))
+      (t (:background "magenta")))
+    "Custom face for the active mark.")
+  :config
+  (global-visible-mark-mode 1))
+
 ;; By default, Emacs "updates" its ui more often than it needs to
 (setq which-func-update-delay 1.0)
 (with-no-warnings
@@ -1086,6 +1098,8 @@
   "I want to kill a buffer in the other window, even if I don't really
 know what will take its place."
   (kill-buffer (window-buffer window)))
+
+;; NOTE: If the buffer to kill is a Help buffer, do help-close?
 
 (use-package ace-window
   :bind
