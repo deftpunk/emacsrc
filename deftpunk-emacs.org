@@ -1,6 +1,6 @@
 #+title Deftpunk Emacs
 #+author: Erick Bodine <erick.bodine@gmail.com>
-#+property: header-args :tangle "/Users/ebodine/.emacs.d/init.el"
+#+property: header-args :tangle "/Users/bodine/.emacs.d/init.el"
 #+startup: content
 #+auto_tangle: t
 
@@ -58,7 +58,7 @@ Mastering Emacs
 
 * Early-Init
 :properties:
-:header-args: :tangle "/Users/ebodine//.emacs.d/early-init.el"
+:header-args: :tangle "/Users/bodine//.emacs.d/early-init.el"
 :end:
 #+name: early-init-header-block
 #+begin_src emacs-lisp :exports none
@@ -1211,6 +1211,76 @@ The breadcrumb file will be managed by no-littering
       show-paren-when-point-in-periphery t)
 #+end_src
 
+
+*** Tab-bar & tab-groups
+
+Setting up tab-bar & tab-groups somewhat like tmux
+
+Some configuration from: https://www.rahuljuliato.com/posts/emacs-tab-bar-groups
+
+
+#+begin_src emacs-lisp
+  (use-package tab-bar
+    :ensure nil
+    :defer t
+    :custom
+    (tab-bar-close-button-show nil)
+    (tab-bar-new-button-show nil)
+    (tab-bar-tab-hints t)
+    (tab-bar-auto-width nil)
+    (tab-bar-separator " ")
+    (tab-bar-format '(tab-bar-format-tabs-groups
+  		    tab-bar-format-tabs tab-bar-separator
+  		    tab-bar-format-add-tab))
+    :bind
+    (("C-x t P" . #'emacs-solo/tab-group-from-project)
+     ("C-x t g" . #'emacs-solo/tab-switch-to-group))
+    :init
+    ;;; --- OPTIONAL INTERNAL FN OVERRIDES TO DECORATE NAMES
+    (defun tab-bar-tab-name-format-hints (name _tab i)
+      (if tab-bar-tab-hints (concat (format "»%d«" i) "") name))
+
+    (defun tab-bar-tab-group-format-default (tab _i &optional current-p)
+      (propertize
+       (concat (funcall tab-bar-tab-group-function tab))
+       'face (if current-p 'tab-bar-tab-group-current 'tab-bar-tab-group-inactive)))
+
+
+    ;;; --- UTILITIES FUNCTIONS
+    (defun emacs-solo/tab-group-from-project ()
+      "Call `tab-group` with the current project name as the group."
+      (interactive)
+      (when-let* ((proj (projectile-project-current))
+  		(name (file-name-nondirectory
+  		       (directory-file-name (projectile-project-root proj)))))
+        (tab-group (format "[%s]" name))))
+
+    (defun emacs-solo/tab-switch-to-group ()
+      "Prompt for a tab group and switch to its first tab.
+  Uses position instead of index field."
+      (interactive)
+      (let* ((tabs (funcall tab-bar-tabs-function)))
+        (let* ((groups (delete-dups (mapcar (lambda (tab)
+  					    (funcall tab-bar-tab-group-function tab))
+  					  tabs)))
+  	     (group (completing-read "Switch to group: " groups nil t)))
+  	(let ((i 1) (found nil))
+  	  (dolist (tab tabs)
+  	    (let ((tab-group (funcall tab-bar-tab-group-function tab)))
+  	      (when (and (not found)
+  			 (string= tab-group group))
+  		(setq found t)
+  		(tab-bar-select-tab i)))
+  	    (setq i (1+ i)))))))
+
+    ;;; --- EXTRA KEYBINDINGS
+    (global-set-key (kbd "C-x t P") #'emacs-solo/tab-group-from-project)
+    (global-set-key (kbd "C-x t g") #'emacs-solo/tab-switch-to-group)
+
+    ;;; --- TURNS ON BY DEFAULT
+    (tab-bar-mode 1))
+#+end_src
+
 *** [[https://www.gnu.org/software/emacs/manual/html_node/emacs/Visual-Line-Mode.html][visual-line-mode]]
 
 Visually wrap lines in Emacs.
@@ -1791,7 +1861,7 @@ _text_	Underlined
   ;; Turn off flycheck/flymake elisp checker in our Org src blocks for elisp
   ;; Turn on electric-pair-mode
   (defun config-org-src-block ()
-    (electric-pair-mode)
+    (lispy-mode)
     (setq-local flycheck-disabled-checkers '(emacs-lisp-checkdoc)))
 
   (add-hook 'org-src-mode-hook #'config-org-src-block)
@@ -1988,16 +2058,18 @@ There are also the following minor modes:
 *** [[https://github.com/abdulnafe-t/auto-capitalize.el][auto-capitalize]]
 
 There used to be a auto-capitalize mode in Emacs itself but it was removed along with some other Emacswiki packages ... This is a package along the same idea.  There is another package called [[https://elpa.gnu.org/packages/captain.html][captain]] that does the same thing.
+
 #+begin_quote
 The main user-facing difference between this package and captain is that this package tries hard to define defaults that work out of the box, so that, ideally, you never have to write your own predicates if you don’t want to. Captain, on the other hand, is far lighter and more efficient, and much more modern in its approach.
 #+end_quote
 
-NOTE: Should try this out in prog-modes
-
 #+begin_src emacs-lisp
   (use-package auto-capitalize
+    :init
+    (auto-capitalize-global-mode) ; will capitalize in prog-modes & text-mode only
     :hook
-    text-mode)
+    ((org-mode . auto-capitalize-org-mode)
+     (markdown-mode . auto-capitalize-mode)))
 #+end_src
 
 *** [[https://github.com/magnars/expand-region.el][expand-region]]
@@ -2503,7 +2575,10 @@ https://emacsredux.com/blog/2026/07/29/flycheck-38/
   	   :depth nil)
     :custom
     (flycheck-indication-mode 'auto)
+    :init
+    (add-to-list 'flycheck-lsp-servers '(toml-mode "taplo" "lsp" "stdio"))
     :hook ((prog-mode . global-flycheck-mode)
+  	 (prog-mode . global-flycheck-lsp-mode)
   	 (prog-mode . global-flycheck-annotate-mode)))
 #+end_src
 
@@ -2562,6 +2637,19 @@ Indentation guide bars; I have enabled the treesitter enhancement.
     ((python-base-mode yaml-mode) . indent-bars-mode))
 #+end_src
 
+**** [[https://github.com/abo-abo/lispy][lispy]]
+
+Navigate and edit LISP (CL, emacslisp, clojure, julia, scheme) in Emacs
+
+#+begin_src emacs-lisp
+  (use-package lispy
+    :hook
+    ((emacs-lisp-mode (lambda () (lispy-mode 1)))
+     (clojure-mode (lambda () (lispy-mode 1))))
+    :custom
+    (lispy-visit-method 'projectile))
+#+end_src
+
 **** [[https://github.com/benvvalk/tree-guide.el][tree-guide.el]]
 
 A minor mode to render guide lines for lisp source code buffers - this is Lisp languages only.
@@ -2606,11 +2694,39 @@ Highlight parenthesis/brackets/braces by their depth.
 
 *** LSP
 
+**** Eglot
+
+
+https://www.jamescherti.com/emacs-eglot-performance/
+
+#+begin_src emacs-lisp
+  ;; Setting eglot-sync-connect to nil prevents Eglot from blocking on the
+  ;; initial connection, allowing the connection to continue in the background
+  (setq eglot-sync-connect nil)
+
+  ;; Disable event logging completely (Emacs >= 30)
+  (setq eglot-events-buffer-config '(:size 0 :format short))
+
+  ;; reduce the number of files that eglot watches.
+  (setq eglot-max-file-watches 5000)
+
+  ;; Suppress mode-line progress animations
+  (setq eglot-report-progress nil)
+
+  ;; Disable automatic code action indicators to reduce background polling.
+  ;; Note: Disabling this feature only removes the automatic UI
+  ;; indicators. You retain the ability to manually request and execute
+  ;; code actions at any time by invoking M-x eglot-code-actions
+  (setq eglot-code-action-indications nil)
+
+
+#+end_src
+
 **** [[https://github.com/emacs-lsp/lsp-mode][lsp-mode]]
 
 A full-featured client for Language Server Protocol
 
-#+begin_src emacs-lisp
+
   (use-package lsp-mode
     :custom
     (lsp-headerline-breadcrumb-segments 'symbols)
@@ -2639,7 +2755,6 @@ A full-featured client for Language Server Protocol
   	      ([remap xref-find-definitions] . lsp-ui-peek-find-definitions)
   	      ([remap xref-find-references] . lsp-ui-peek-find-references))
     :commands lsp-ui-mode)
-#+end_src
 
 **** eglot
 

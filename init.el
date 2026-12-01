@@ -585,6 +585,66 @@
       show-paren-when-point-inside-paren t
       show-paren-when-point-in-periphery t)
 
+(use-package tab-bar
+  :ensure nil
+  :defer t
+  :custom
+  (tab-bar-close-button-show nil)
+  (tab-bar-new-button-show nil)
+  (tab-bar-tab-hints t)
+  (tab-bar-auto-width nil)
+  (tab-bar-separator " ")
+  (tab-bar-format '(tab-bar-format-tabs-groups
+		    tab-bar-format-tabs tab-bar-separator
+		    tab-bar-format-add-tab))
+  :bind
+  (("C-x t P" . #'emacs-solo/tab-group-from-project)
+   ("C-x t g" . #'emacs-solo/tab-switch-to-group))
+  :init
+  ;;; --- OPTIONAL INTERNAL FN OVERRIDES TO DECORATE NAMES
+  (defun tab-bar-tab-name-format-hints (name _tab i)
+    (if tab-bar-tab-hints (concat (format "»%d«" i) "") name))
+
+  (defun tab-bar-tab-group-format-default (tab _i &optional current-p)
+    (propertize
+     (concat (funcall tab-bar-tab-group-function tab))
+     'face (if current-p 'tab-bar-tab-group-current 'tab-bar-tab-group-inactive)))
+
+
+  ;;; --- UTILITIES FUNCTIONS
+  (defun emacs-solo/tab-group-from-project ()
+    "Call `tab-group` with the current project name as the group."
+    (interactive)
+    (when-let* ((proj (projectile-project-current))
+		(name (file-name-nondirectory
+		       (directory-file-name (projectile-project-root proj)))))
+      (tab-group (format "[%s]" name))))
+
+  (defun emacs-solo/tab-switch-to-group ()
+    "Prompt for a tab group and switch to its first tab.
+Uses position instead of index field."
+    (interactive)
+    (let* ((tabs (funcall tab-bar-tabs-function)))
+      (let* ((groups (delete-dups (mapcar (lambda (tab)
+					    (funcall tab-bar-tab-group-function tab))
+					  tabs)))
+	     (group (completing-read "Switch to group: " groups nil t)))
+	(let ((i 1) (found nil))
+	  (dolist (tab tabs)
+	    (let ((tab-group (funcall tab-bar-tab-group-function tab)))
+	      (when (and (not found)
+			 (string= tab-group group))
+		(setq found t)
+		(tab-bar-select-tab i)))
+	    (setq i (1+ i)))))))
+
+  ;;; --- EXTRA KEYBINDINGS
+  (global-set-key (kbd "C-x t P") #'emacs-solo/tab-group-from-project)
+  (global-set-key (kbd "C-x t g") #'emacs-solo/tab-switch-to-group)
+
+  ;;; --- TURNS ON BY DEFAULT
+  (tab-bar-mode 1))
+
 (setq visual-line-fringe-indicators '(right-curly-arrow))
 (global-visual-line-mode)
 (blackout 'visual-line-mode)
@@ -1018,7 +1078,7 @@
 ;; Turn off flycheck/flymake elisp checker in our Org src blocks for elisp
 ;; Turn on electric-pair-mode
 (defun config-org-src-block ()
-  (electric-pair-mode)
+  (lispy-mode)
   (setq-local flycheck-disabled-checkers '(emacs-lisp-checkdoc)))
 
 (add-hook 'org-src-mode-hook #'config-org-src-block)
@@ -1129,8 +1189,11 @@ know what will take its place."
          ("s-l" . windmove-right)))
 
 (use-package auto-capitalize
+  :init
+  (auto-capitalize-global-mode) ; will capitalize in prog-modes & text-mode only
   :hook
-  text-mode)
+  ((org-mode . auto-capitalize-org-mode)
+   (markdown-mode . auto-capitalize-mode)))
 
 (use-package expand-region
   :bind ("s-=" . er/expand-region))
@@ -1415,7 +1478,10 @@ know what will take its place."
 	   :depth nil)
   :custom
   (flycheck-indication-mode 'auto)
+  :init
+  (add-to-list 'flycheck-lsp-servers '(toml-mode "taplo" "lsp" "stdio"))
   :hook ((prog-mode . global-flycheck-mode)
+	 (prog-mode . global-flycheck-lsp-mode)
 	 (prog-mode . global-flycheck-annotate-mode)))
 
 (use-package consult-flycheck
@@ -1451,6 +1517,13 @@ know what will take its place."
   :hook
   ((python-base-mode yaml-mode) . indent-bars-mode))
 
+(use-package lispy
+  :hook
+  ((emacs-lisp-mode (lambda () (lispy-mode 1)))
+   (clojure-mode (lambda () (lispy-mode 1))))
+  :custom
+  (lispy-visit-method 'projectile))
+
 (use-package tree-guide
   :ensure (tree-guide :type git
 		      :host github
@@ -1469,34 +1542,24 @@ know what will take its place."
       treesit-enable-modes t
       treesit-font-lock-level 4)
 
-(use-package lsp-mode
-  :custom
-  (lsp-headerline-breadcrumb-segments 'symbols)
-  (lsp-enable-on-type-formatting nil)
-  :init
-  (setq lsp-keymap-prefix "C-c l") ; try out using s-l
-  :hook ((python-base-mode . lsp-deferred)
-	 (lsp-mode . lsp-headerline-breadcrumb-mode)
-	 (lsp-mode . lsp-enable-which-key-integration))
-  :commands (lsp lsp-deferred))
+;; Setting eglot-sync-connect to nil prevents Eglot from blocking on the
+;; initial connection, allowing the connection to continue in the background
+(setq eglot-sync-connect nil)
 
-(use-package lsp-ui
-  :custom
-  (lsp-ui-sideline-show-diagnostics nil)
-  (lsp-ui-sideline-show-hover t)
-  (lsp-ui-sideline-show-code-actions t)
-  (lsp-ui-sideline-delay 0.5)
-  (lsp-ui-peek-enable t)
-  (lsp-ui-doc-enable t)
-  (lsp-ui-doc-position 'at-point)
-  (lsp-ui-doc-side 'right)
-  (lsp-ui-doc-delay 0.5)
-  (lsp-ui-doc-show-with-cursor t)
-  (lsp-ui-doc-show-with-mouse t)
-  :bind (:map lsp-ui-mode-map
-	      ([remap xref-find-definitions] . lsp-ui-peek-find-definitions)
-	      ([remap xref-find-references] . lsp-ui-peek-find-references))
-  :commands lsp-ui-mode)
+;; Disable event logging completely (Emacs >= 30)
+(setq eglot-events-buffer-config '(:size 0 :format short))
+
+;; reduce the number of files that eglot watches.
+(setq eglot-max-file-watches 5000)
+
+;; Suppress mode-line progress animations
+(setq eglot-report-progress nil)
+
+;; Disable automatic code action indicators to reduce background polling.
+;; Note: Disabling this feature only removes the automatic UI
+;; indicators. You retain the ability to manually request and execute
+;; code actions at any time by invoking M-x eglot-code-actions
+(setq eglot-code-action-indications nil)
 
 
 
