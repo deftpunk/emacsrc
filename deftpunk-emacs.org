@@ -1279,6 +1279,20 @@ Some configuration from: https://www.rahuljuliato.com/posts/emacs-tab-bar-groups
 
     ;;; --- TURNS ON BY DEFAULT
     (tab-bar-mode 1))
+
+  (custom-set-faces
+   '(tab-bar
+     ((t (:background "#232635" :foreground "#A6Accd"))))
+   '(tab-bar-tab
+     ((t (:background "#232635" :underline t))))
+   '(tab-bar-tab-inactive
+     ((t ( ;; :background "#232635" ;; uncomment to use this
+  	;; :box (:line-width 1 :color "#676E95")
+  	))))
+   '(tab-bar-tab-group-current
+     ((t (:background "#232635" :foreground "#A6Accd" :underline t))))
+   '(tab-bar-tab-group-inactive
+     ((t (:background "#232635" :foreground "#777")))))
 #+end_src
 
 *** [[https://www.gnu.org/software/emacs/manual/html_node/emacs/Visual-Line-Mode.html][visual-line-mode]]
@@ -2169,12 +2183,22 @@ Display ugly form feed characters as tidy horizontal rules.
 
 *** [[https://docs.projectile.mx/projectile/index.html][projectile]]
 
+A project interaction library for Emacs.
+
+Projectile command reference: https://docs.projectile.mx/projectile/cheatsheet.html
+
+Some links related to the builtin project.el:
+- [[https://github.com/emacs-mirror/emacs/blob/master/lisp/progmodes/project.el][project.el]] builtin project functionality - maybe will close the gap with projectile some day
+- [[https://github.com/mohkale/projection][projection]] provides projectile like functionality on top of project.el
+- [[https://github.com/vmargb/project-x][project-x]] collapsing the project vs session management split on top of project.el
+
 #+begin_src emacs-lisp
   (use-package projectile
     :blackout " Prj"
-    :general
-    (:keymaps 'projectile-mode-map
-  	    "s-p" #'projectile-command-map)
+    :bind-keymap
+    (("s-p" . projectile-command-map))
+    :bind
+    (([remap find-tag] . #'projectile-find-tag))
     :custom
     (projectile-fd-executable "/opt/homebrew/bin/fd")
     (projectile-project-search-path '("~/WorkStuff/eig" "~/MyStuff"))
@@ -2186,9 +2210,8 @@ Display ugly form feed characters as tidy horizontal rules.
     (projectile-ignored-projects '("~/" "/tmp" "elpaca" "eln-cache"))
     (projectile-kill-buffers-filter 'kill-only-files)
     (projectile-auto-cleanup-known-projects t)
-    :init
-    (global-set-key [remap find-tag] #'projectile-find-tag)
-    (projectile-mode +1))
+    :hook
+    (after-init . projectile-mode))
 #+end_src
 
 **** [[https://gitlab.com/OlMon/consult-projectile][consult-projectile]]

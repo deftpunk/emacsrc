@@ -645,6 +645,20 @@ Uses position instead of index field."
   ;;; --- TURNS ON BY DEFAULT
   (tab-bar-mode 1))
 
+(custom-set-faces
+ '(tab-bar
+   ((t (:background "#232635" :foreground "#A6Accd"))))
+ '(tab-bar-tab
+   ((t (:background "#232635" :underline t))))
+ '(tab-bar-tab-inactive
+   ((t ( ;; :background "#232635" ;; uncomment to use this
+	;; :box (:line-width 1 :color "#676E95")
+	))))
+ '(tab-bar-tab-group-current
+   ((t (:background "#232635" :foreground "#A6Accd" :underline t))))
+ '(tab-bar-tab-group-inactive
+   ((t (:background "#232635" :foreground "#777")))))
+
 (setq visual-line-fringe-indicators '(right-curly-arrow))
 (global-visual-line-mode)
 (blackout 'visual-line-mode)
@@ -1229,9 +1243,10 @@ know what will take its place."
 
 (use-package projectile
   :blackout " Prj"
-  :general
-  (:keymaps 'projectile-mode-map
-	    "s-p" #'projectile-command-map)
+  :bind-keymap
+  (("s-p" . projectile-command-map))
+  :bind
+  (([remap find-tag] . #'projectile-find-tag))
   :custom
   (projectile-fd-executable "/opt/homebrew/bin/fd")
   (projectile-project-search-path '("~/WorkStuff/eig" "~/MyStuff"))
@@ -1243,9 +1258,8 @@ know what will take its place."
   (projectile-ignored-projects '("~/" "/tmp" "elpaca" "eln-cache"))
   (projectile-kill-buffers-filter 'kill-only-files)
   (projectile-auto-cleanup-known-projects t)
-  :init
-  (global-set-key [remap find-tag] #'projectile-find-tag)
-  (projectile-mode +1))
+  :hook
+  (after-init . projectile-mode))
 
 (use-package consult-projectile
   :ensure (consult-projectile :type git
