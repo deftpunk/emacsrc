@@ -2681,6 +2681,20 @@ Highlight parenthesis/brackets/braces by their depth.
 
 "smart" compile
 
+
+**** [[https://github.com/emacs-sideline/sideline][sideline]]
+
+#+begin_src emacs-lisp
+  (use-package sideline
+    :init
+    (setq sideline-backends-right '(sideline-lsp       ; `lsp-ui-sideline.el'
+                                    sideline-flycheck  ; `lsp-mode' uses `flycheck' by default
+                                    sideline-eglot     ; `eglot'
+                                    sideline-flymake   ; `eglot' uses `flymake' by default
+                                    sideline-blame     ; For `blamer'
+                                    sideline-eros)))   ; For `eros'
+#+end_src
+
 **** smartparens or lispy &/or electric-pair-mode
 
 **** treesitter

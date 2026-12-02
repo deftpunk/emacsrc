@@ -1537,6 +1537,15 @@ know what will take its place."
   (prog-mode    . rainbow-delimiters-mode)
   (conf-mode    . rainbow-delimiters-mode))
 
+(use-package sideline
+  :init
+  (setq sideline-backends-right '(sideline-lsp       ; `lsp-ui-sideline.el'
+                                  sideline-flycheck  ; `lsp-mode' uses `flycheck' by default
+                                  sideline-eglot     ; `eglot'
+                                  sideline-flymake   ; `eglot' uses `flymake' by default
+                                  sideline-blame     ; For `blamer'
+                                  sideline-eros)))   ; For `eros'
+
 ;; Emacs fetches, installs and compiles missing grammars for you automatically.
 (setq treesit-auto-install-grammar 'always
       treesit-enable-modes t
