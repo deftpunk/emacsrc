@@ -83,6 +83,10 @@
 ;; to just require it.
 (require 'use-package)
 
+;; Turn on use-package stats - Run M-x use-package-report
+;; The benchmark-init package provides a more granular view.
+(setq use-package-compute-statistics t)
+
 ;; Bridge elpaca into use-package's :ensure keyword and make elpaca+its
 ;; use-package integration ready before any use-package form below runs.
 (elpaca elpaca-use-package
