@@ -1536,9 +1536,16 @@ know what will take its place."
   ((python-base-mode yaml-mode) . indent-bars-mode))
 
 (use-package lispy
+  :ensure (:host github :repo "enzuru/lispy")
   :hook
-  ((emacs-lisp-mode (lambda () (lispy-mode 1)))
-   (clojure-mode (lambda () (lispy-mode 1))))
+  ((emacs-lisp-mode . lispy-mode)
+   (ielm-mode . lispy-mode)
+   (lisp-mode . lispy-mode)
+   (lisp-interaction-mode . lispy-mode)
+   (sly-mrepl-mode . lispy-mode)
+   (cider-repl-mode . lispy-mode)
+   (clojure-mode . lispy-mode)
+   (clojure-ts-mode . lispy-mode))
   :custom
   (lispy-visit-method 'projectile))
 

@@ -2669,13 +2669,22 @@ Indentation guide bars; I have enabled the treesitter enhancement.
 
 **** [[https://github.com/abo-abo/lispy][lispy]]
 
-Navigate and edit LISP (CL, emacslisp, clojure, julia, scheme) in Emacs
+Navigate and edit LISP (CL, emacslisp, clojure, julia, scheme) in Emacs.
+
+Using the enzuru/lispy fork until abo-abo comes back from his life.
 
 #+begin_src emacs-lisp
   (use-package lispy
+    :ensure (:host github :repo "enzuru/lispy")
     :hook
-    ((emacs-lisp-mode (lambda () (lispy-mode 1)))
-     (clojure-mode (lambda () (lispy-mode 1))))
+    ((emacs-lisp-mode . lispy-mode)
+     (ielm-mode . lispy-mode)
+     (lisp-mode . lispy-mode)
+     (lisp-interaction-mode . lispy-mode)
+     (sly-mrepl-mode . lispy-mode)
+     (cider-repl-mode . lispy-mode)
+     (clojure-mode . lispy-mode)
+     (clojure-ts-mode . lispy-mode))
     :custom
     (lispy-visit-method 'projectile))
 #+end_src
