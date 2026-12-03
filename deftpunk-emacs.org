@@ -2134,6 +2134,22 @@ Preview a line when executing =goto-line= command.
     (global-set-key [remap goto-line] 'goto-line-preview))
 #+end_src
 
+*** [[https://github.com/Wilfred/helpful][helpful]]
+
+Provide some more contextual information to Emacs' help.
+
+#+begin_src emacs-lisp
+  (use-package helpful
+    :bind
+    ;; Note that the built-in `describe-function' includes both functions
+    ;; and macros. `helpful-function' is functions only, so we provide
+    ;; `helpful-callable' as a drop-in replacement.
+    (("C-h f" . #'helpful-callable)
+     ("C-h v" . #'helpful-variable)
+     ("C-h k" . #'helpful-key)
+     ("C-h x" . #'helpful-command)))
+#+end_src
+
 *** [[https://github.com/minad/jinx][jinx]]
 
 A modern spell checker built on top of libenchant - by the same guy who does vertico, consult & corfu.
