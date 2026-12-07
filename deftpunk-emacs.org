@@ -1,6 +1,6 @@
 #+title Deftpunk Emacs
 #+author: Erick Bodine <erick.bodine@gmail.com>
-#+property: header-args :tangle "/Users/bodine/.emacs.d/init.el"
+#+property: header-args :tangle "/Users/ebodine/.emacs.d/init.el"
 #+startup: content
 #+auto_tangle: t
 
@@ -58,7 +58,7 @@ Mastering Emacs
 
 * Early-Init
 :properties:
-:header-args: :tangle "/Users/bodine//.emacs.d/early-init.el"
+:header-args: :tangle "/Users/ebodine//.emacs.d/early-init.el"
 :end:
 #+name: early-init-header-block
 #+begin_src emacs-lisp :exports none
@@ -1233,28 +1233,28 @@ Some configuration from: https://www.rahuljuliato.com/posts/emacs-tab-bar-groups
     :custom
     (tab-bar-close-button-show nil)
     (tab-bar-new-button-show nil)
-    (tab-bar-tab-hints t)
+    ;; (tab-bar-tab-hints t)			; Shows the numbers
     (tab-bar-auto-width nil)
     (tab-bar-separator " ")
-    (tab-bar-format '(tab-bar-format-tabs-groups
-  		    tab-bar-format-tabs tab-bar-separator
-  		    tab-bar-format-add-tab))
+    ;; (tab-bar-format '(tab-bar-format-tabs-groups
+    ;; 		    tab-bar-format-tabs tab-bar-separator
+    ;; 		    tab-bar-format-add-tab))
     :hook
     (after-init . tab-bar-mode))
 
     (custom-set-faces
      '(tab-bar
-       ((t (:background "#232635" :foreground "#A6Accd"))))
+       ((t (:background "#2b2b2b" :foreground "#A6Accd"))))
      '(tab-bar-tab
-       ((t (:background "#232635" :underline t))))
+       ((t (:background "#2b2b2b" :underline t))))
      '(tab-bar-tab-inactive
        ((t (;; :background "#232635" ;; uncomment to use this
   	  ;; :box (:line-width 1 :color "#676E95")
   	  ))))
      '(tab-bar-tab-group-current
-       ((t (:background "#232635" :foreground "#A6Accd" :underline t))))
+       ((t (:background "#2b2b2b" :foreground "#A6Accd" :underline t))))
      '(tab-bar-tab-group-inactive
-       ((t (:background "#232635" :foreground "#777")))))
+       ((t (:background "#2b2b2b" :foreground "#777")))))
 #+end_src
 
 *** [[https://www.gnu.org/software/emacs/manual/html_node/emacs/Visual-Line-Mode.html][visual-line-mode]]
