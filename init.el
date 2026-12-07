@@ -601,67 +601,22 @@
   (tab-bar-format '(tab-bar-format-tabs-groups
 		    tab-bar-format-tabs tab-bar-separator
 		    tab-bar-format-add-tab))
-  :bind
-  (("C-x t P" . #'emacs-solo/tab-group-from-project)
-   ("C-x t g" . #'emacs-solo/tab-switch-to-group))
-  :init
-  ;;; --- OPTIONAL INTERNAL FN OVERRIDES TO DECORATE NAMES
-  (defun tab-bar-tab-name-format-hints (name _tab i)
-    (if tab-bar-tab-hints (concat (format "»%d«" i) "") name))
+  :hook
+  (after-init . tab-bar-mode))
 
-  (defun tab-bar-tab-group-format-default (tab _i &optional current-p)
-    (propertize
-     (concat (funcall tab-bar-tab-group-function tab))
-     'face (if current-p 'tab-bar-tab-group-current 'tab-bar-tab-group-inactive)))
-
-
-  ;;; --- UTILITIES FUNCTIONS
-  (defun emacs-solo/tab-group-from-project ()
-    "Call `tab-group` with the current project name as the group."
-    (interactive)
-    (when-let* ((proj (projectile-project-current))
-		(name (file-name-nondirectory
-		       (directory-file-name (projectile-project-root proj)))))
-      (tab-group (format "[%s]" name))))
-
-  (defun emacs-solo/tab-switch-to-group ()
-    "Prompt for a tab group and switch to its first tab.
-Uses position instead of index field."
-    (interactive)
-    (let* ((tabs (funcall tab-bar-tabs-function)))
-      (let* ((groups (delete-dups (mapcar (lambda (tab)
-					    (funcall tab-bar-tab-group-function tab))
-					  tabs)))
-	     (group (completing-read "Switch to group: " groups nil t)))
-	(let ((i 1) (found nil))
-	  (dolist (tab tabs)
-	    (let ((tab-group (funcall tab-bar-tab-group-function tab)))
-	      (when (and (not found)
-			 (string= tab-group group))
-		(setq found t)
-		(tab-bar-select-tab i)))
-	    (setq i (1+ i)))))))
-
-  ;;; --- EXTRA KEYBINDINGS
-  (global-set-key (kbd "C-x t P") #'emacs-solo/tab-group-from-project)
-  (global-set-key (kbd "C-x t g") #'emacs-solo/tab-switch-to-group)
-
-  ;;; --- TURNS ON BY DEFAULT
-  (tab-bar-mode 1))
-
-(custom-set-faces
- '(tab-bar
-   ((t (:background "#232635" :foreground "#A6Accd"))))
- '(tab-bar-tab
-   ((t (:background "#232635" :underline t))))
- '(tab-bar-tab-inactive
-   ((t ( ;; :background "#232635" ;; uncomment to use this
-	;; :box (:line-width 1 :color "#676E95")
-	))))
- '(tab-bar-tab-group-current
-   ((t (:background "#232635" :foreground "#A6Accd" :underline t))))
- '(tab-bar-tab-group-inactive
-   ((t (:background "#232635" :foreground "#777")))))
+  (custom-set-faces
+   '(tab-bar
+     ((t (:background "#232635" :foreground "#A6Accd"))))
+   '(tab-bar-tab
+     ((t (:background "#232635" :underline t))))
+   '(tab-bar-tab-inactive
+     ((t (;; :background "#232635" ;; uncomment to use this
+	  ;; :box (:line-width 1 :color "#676E95")
+	  ))))
+   '(tab-bar-tab-group-current
+     ((t (:background "#232635" :foreground "#A6Accd" :underline t))))
+   '(tab-bar-tab-group-inactive
+     ((t (:background "#232635" :foreground "#777")))))
 
 (setq visual-line-fringe-indicators '(right-curly-arrow))
 (global-visual-line-mode)
@@ -1171,6 +1126,34 @@ Uses position instead of index field."
 
 (setq window-combination-resize t) ; resize windows proportionally
 
+(setq deftpunk/active-window-modes '(yaml-mode json-mode markdown-mode))
+
+(defun my/line-numbers-in-active-window ()
+  (dolist (window (window-list))
+    (with-current-buffer (window-buffer window)
+      (if (eq window (selected-window))
+          (display-line-numbers-mode 1)
+        (display-line-numbers-mode -1)))))
+
+;; (defun my/line-numbers-in-active-window ()
+;;   (dolist (window (window-list))
+;;     (with-current-buffer (window-buffer window)
+;;       (if (eq window (selected-window))
+;; 	  ;; (when (or (member major-mode deftpunk/active-window-modes)
+;; 	  ;; 	    (derived-mode-p 'prog-mode))
+;; 	  (display-line-numbers-mode 1))
+;;       (display-line-numbers-mode -1)))))
+
+(add-hook 'window-selection-change-functions
+          (lambda (_frame)
+            (my/line-numbers-in-active-window)))
+
+(add-hook 'after-make-frame-functions
+          (lambda (_frame)
+            (my/line-numbers-in-active-window)))
+
+(my/line-numbers-in-active-window)
+
 ;;;###autoload
 (defun aw-kill-buffer (window)
   "I want to kill a buffer in the other window, even if I don't really
@@ -1458,16 +1441,6 @@ know what will take its place."
 		      :branch "main")
   :after consult)
 
-(use-package sideline-blame)
-;; Show the commit message for the current line.
-(use-package sideline
-  :init
-  (setq sideline-backends-left '((sideline-blame . down))))
-
-(use-package vc-msg
-  :init
-  (setq vc-msg-force-vcs "git"))
-
 (use-package aggressive-indent
   :defer t
   :commands (aggressive-indent-mode)
@@ -1573,39 +1546,52 @@ know what will take its place."
   (conf-mode    . rainbow-delimiters-mode))
 
 (use-package sideline
-  :init
-  (setq sideline-backends-right '(sideline-lsp       ; `lsp-ui-sideline.el'
-                                  sideline-flycheck  ; `lsp-mode' uses `flycheck' by default
-                                  sideline-eglot     ; `eglot'
-                                  sideline-flymake   ; `eglot' uses `flymake' by default
-                                  sideline-blame     ; For `blamer'
-                                  sideline-eros)))   ; For `eros'
+  :custom
+  (sideline-truncate t)
+  (sideline-backend-delays '((sideline-blame . 1.5)
+			     (sidleline-flycheck . 0.5)
+			     (sideline-eglot . 0.2)
+			     (sideline-flymake . 0.5)))
+  (sideline-backends-right '(((when (featurep 'eglot)
+				'sideline-eglot) . up)
+			     ((when (featurep 'flycheck)
+				'sideline-flycheck) . up)
+			     ((when (featurep 'flymake)
+				'sideline-flymake) . up)
+			     ((when (featurep 'blamer)
+				'sideline-blame) . down))))
 
 ;; Emacs fetches, installs and compiles missing grammars for you automatically.
 (setq treesit-auto-install-grammar 'always
       treesit-enable-modes t
       treesit-font-lock-level 4)
 
-;; Setting eglot-sync-connect to nil prevents Eglot from blocking on the
-;; initial connection, allowing the connection to continue in the background
-(setq eglot-sync-connect nil)
+(use-package eglot
+  :ensure nil
+  :custom
+  ;; Setting eglot-sync-connect to nil prevents Eglot from blocking on the
+  ;; initial connection, allowing the connection to continue in the background
+  (eglot-sync-connect nil)
 
-;; Disable event logging completely (Emacs >= 30)
-(setq eglot-events-buffer-config '(:size 0 :format short))
+  ;; Disable event logging completely (Emacs >= 30)
+  (eglot-events-buffer-config '(:size 0 :format short))
 
-;; reduce the number of files that eglot watches.
-(setq eglot-max-file-watches 5000)
+  ;; reduce the number of files that eglot watches.
+  (eglot-max-file-watches 5000)
 
-;; Suppress mode-line progress animations
-(setq eglot-report-progress nil)
+  ;; Suppress mode-line progress animations
+  (eglot-report-progress nil)
 
-;; Disable automatic code action indicators to reduce background polling.
-;; Note: Disabling this feature only removes the automatic UI
-;; indicators. You retain the ability to manually request and execute
-;; code actions at any time by invoking M-x eglot-code-actions
-(setq eglot-code-action-indications nil)
+  ;; Disable automatic code action indicators to reduce background polling.
+  ;; Note: Disabling this feature only removes the automatic UI
+  ;; indicators. You retain the ability to manually request and execute
+  ;; code actions at any time by invoking M-x eglot-code-actions
+  (eglot-code-action-indications nil)
 
+  (add-to-list 'eglot-server-programs '((python-ts-mode . ("rass" "ty"))))
 
+  :hook
+  ((python-ts-mode . eglot-ensure)))
 
 (use-package pip-requirements)
 
