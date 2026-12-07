@@ -1126,23 +1126,15 @@
 
 (setq window-combination-resize t) ; resize windows proportionally
 
-(setq deftpunk/active-window-modes '(yaml-mode json-mode markdown-mode))
+(add-hook 'prog-mode-hook 'display-line-numbers-mode)
 
 (defun my/line-numbers-in-active-window ()
   (dolist (window (window-list))
     (with-current-buffer (window-buffer window)
       (if (eq window (selected-window))
-          (display-line-numbers-mode 1)
+	  (if (derived-mode-p 'prog-mode)
+	      (display-line-numbers-mode 1))
         (display-line-numbers-mode -1)))))
-
-;; (defun my/line-numbers-in-active-window ()
-;;   (dolist (window (window-list))
-;;     (with-current-buffer (window-buffer window)
-;;       (if (eq window (selected-window))
-;; 	  ;; (when (or (member major-mode deftpunk/active-window-modes)
-;; 	  ;; 	    (derived-mode-p 'prog-mode))
-;; 	  (display-line-numbers-mode 1))
-;;       (display-line-numbers-mode -1)))))
 
 (add-hook 'window-selection-change-functions
           (lambda (_frame)
