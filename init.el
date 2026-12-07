@@ -1195,6 +1195,8 @@ know what will take its place."
 
 (use-package change-inner)
 
+(use-package define-word)
+
 (use-package google-this)
 
 (use-package goto-line-preview

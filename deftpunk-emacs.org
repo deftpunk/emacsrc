@@ -2093,6 +2093,15 @@ change inner/outer contents of string/bracket/brace/quotes, ala vim's =ci= comma
   (use-package change-inner)
 #+end_src
 
+
+*** [[https://github.com/abo-abo/define-word][define-word]]
+
+Look up a word or word at point.
+
+#+begin_src emacs-lisp
+  (use-package define-word)
+#+end_src
+
 *** [[https://github.com/Malabarba/emacs-google-this][google-this]]
 
 A set of emacs functions and bindings to google under point.
