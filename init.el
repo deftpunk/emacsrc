@@ -140,13 +140,13 @@
 (elpaca-wait)
 
 ;; Main typeface
-(set-face-attribute 'default nil :family "Hack Nerd Font" :height 130)
+(set-face-attribute 'default nil :family "JetBrainsMono Nerd Font" :height 120)
 
 ;; Variable/Proportional font
-(set-face-attribute 'variable-pitch nil :family "Hack Nerd Font Propo")
+(set-face-attribute 'variable-pitch nil :family "JetBrainsMono Nerd Font Propo")
 
 ;; Monospace/Fixed-pitch/Fixed-width font
-(set-face-attribute 'fixed-pitch nil :family "Hack Nerd Font Mono")
+(set-face-attribute 'fixed-pitch nil :family "JetBrainsMono Nerd Font Mono")
 
 (use-package nerd-icons
   ;; :custom
@@ -1181,6 +1181,16 @@ know what will take its place."
          ("s-k" . windmove-up)
          ("s-l" . windmove-right)))
 
+(use-package frame
+  :ensure nil
+  :defer t
+  :config
+  (progn
+    ;; Workaround for diff-hl not showing up when display-line-numbers-mode activated
+    (setq window-divider-default-places 'right-only)
+    (setq window-divider-default-right-width 1)
+    (window-divider-mode 1)))
+
 (use-package auto-capitalize
   :init
   (auto-capitalize-global-mode) ; will capitalize in prog-modes & text-mode only
@@ -1232,34 +1242,6 @@ know what will take its place."
   :blackout t
   :hook (text-mode . page-break-lines-mode))
 
-(use-package projectile
-  :blackout " Prj"
-  :bind-keymap
-  (("s-p" . projectile-command-map))
-  :bind
-  (([remap find-tag] . #'projectile-find-tag))
-  :custom
-  (projectile-fd-executable "/opt/homebrew/bin/fd")
-  (projectile-project-search-path '("~/WorkStuff/eig" "~/MyStuff"))
-  (projectile-completion-system 'default)
-  (projectile-auto-discover t)
-  (projectile-enable-caching t)
-  (projectile-cache-file (expand-file-name "projectile.cache" no-littering-var-directory))
-  (projectile-known-projects-file (expand-file-name "projectile-known-projects.eld" no-littering-var-directory))
-  (projectile-ignored-projects '("~/" "/tmp" "elpaca" "eln-cache"))
-  (projectile-kill-buffers-filter 'kill-only-files)
-  (projectile-auto-cleanup-known-projects t)
-  :hook
-  (after-init . projectile-mode))
-
-(use-package consult-projectile
-  :ensure (consult-projectile :type git
-                              :host gitlab
-                              :repo "OlMon/consult-projectile"
-                              :branch "master"))
-
-(use-package rg)
-
 (use-package super-save
   :blackout " SS"
   :config
@@ -1297,6 +1279,69 @@ know what will take its place."
 
 (with-eval-after-load 'ws-butler
   (blackout 'ws-butler-mode))
+
+(use-package projectile
+  :blackout " Prj"
+  :bind-keymap
+  (("s-p" . projectile-command-map))
+  :bind
+  (([remap find-tag] . #'projectile-find-tag))
+  :custom
+  (projectile-fd-executable "/opt/homebrew/bin/fd")
+  (projectile-project-search-path '("~/WorkStuff/eig" "~/MyStuff"))
+  (projectile-completion-system 'default)
+  (projectile-auto-discover t)
+  (projectile-enable-caching t)
+  (projectile-cache-file (expand-file-name "projectile.cache" no-littering-var-directory))
+  (projectile-known-projects-file (expand-file-name "projectile-known-projects.eld" no-littering-var-directory))
+  (projectile-ignored-projects '("~/" "/tmp" "elpaca" "eln-cache"))
+  (projectile-kill-buffers-filter 'kill-only-files)
+  (projectile-auto-cleanup-known-projects t)
+  :hook
+  (after-init . projectile-mode))
+
+(use-package consult-projectile
+  :ensure (consult-projectile :type git
+                              :host gitlab
+                              :repo "OlMon/consult-projectile"
+                              :branch "master"))
+
+(use-package rg)
+
+(use-package aggressive-indent
+  :defer t
+  :commands (aggressive-indent-mode)
+  :hook ((emacs-lisp-mode) . aggressive-indent-mode))
+
+(use-package indent-bars
+  :init
+  (setq indent-bars-color '(highlight :face-bg t :blend 0.2)
+	indent-bars-pattern "."
+	indent-bars-width-frac 0.1
+	indent-bars-pad-frac 0.1
+	indent-bars-zigzag nil
+	indent-bars-color-by-depth nil
+	indent-bars-highlight-current-depth nil
+	indent-bars-display-on-blank-lines nil)
+  :custom
+  (indent-bars-no-descend-lists 'skip)
+  (indent-bars-treesit-support t)
+  :hook
+  ((python-base-mode yaml-mode) . indent-bars-mode))
+
+(setq-default tab-width 4)
+(setq-default indent-tabs-mode nil)
+
+(defun sanityinc/kill-back-to-indentation ()
+  "Kill from point back to the first non-whitespace character on the line.
+
+From https://github.com/purcell/emacs.d/blob/master/lisp/init-editing-utils.el"
+  (interactive)
+  (let ((prev-pos (point)))
+    (back-to-indentation)
+    (kill-region (point) prev-pos)))
+
+(global-set-key (kbd "s-<backspace>") #'sanityinc/kill-back-to-indentation)
 
 (use-package ace-link
   :init (ace-link-setup-default))
@@ -1435,11 +1480,6 @@ know what will take its place."
 		      :branch "main")
   :after consult)
 
-(use-package aggressive-indent
-  :defer t
-  :commands (aggressive-indent-mode)
-  :hook ((emacs-lisp-mode) . aggressive-indent-mode))
-
 (use-package colorful-mode
   :defer t
   :custom
@@ -1495,22 +1535,6 @@ know what will take its place."
   ;; Useful when you want to control the display of the errors yourself.
   ;; NOTE: Map the function `flyover-flash-error-at-point` to a convenient key.
   (flyover-display-mode 'show-only-on-request))
-
-(use-package indent-bars
-  :init
-  (setq indent-bars-color '(highlight :face-bg t :blend 0.2)
-	indent-bars-pattern "."
-	indent-bars-width-frac 0.1
-	indent-bars-pad-frac 0.1
-	indent-bars-zigzag nil
-	indent-bars-color-by-depth nil
-	indent-bars-highlight-current-depth nil
-	indent-bars-display-on-blank-lines nil)
-  :custom
-  (indent-bars-no-descend-lists 'skip)
-  (indent-bars-treesit-support t)
-  :hook
-  ((python-base-mode yaml-mode) . indent-bars-mode))
 
 (use-package lispy
   :ensure (:host github :repo "enzuru/lispy")
@@ -1586,6 +1610,10 @@ know what will take its place."
 
   :hook
   ((python-ts-mode . eglot-ensure)))
+
+(custom-set-faces
+ '(eglot-highlight-symbol-face
+   ((t (:underline "#ccccff")))))
 
 (use-package pip-requirements)
 
