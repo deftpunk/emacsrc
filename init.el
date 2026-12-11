@@ -1226,9 +1226,24 @@ know what will take its place."
    ("C-h x" . #'helpful-command)))
 
 (use-package jinx
-  :hook (emacs-startup . global-jinx-mode)
+  :hook (prog-mode . jinx-mode)
   :bind (("M-$" . jinx-correct)
-         ("C-M-$" . jinx-languages)))
+         ("C-M-$" . jinx-languages))
+  :config
+  ;; Don't highlight misspelled strings in prog-mode.
+  (setq jinx-exclude-faces
+        '((prog-mode font-lock-string-face)))
+
+  (defun jinx--add-to-abbrev (overlay word)
+    "Add abbreviation to `global-abbrev-table'.
+The misspelled word is taken from OVERLAY.  WORD is the corrected word."
+    (let ((abbrev (buffer-substring-no-properties
+                   (overlay-start overlay)
+                   (overlay-end overlay))))
+      (message "Abbrev: %s -> %s" abbrev word)
+      (define-abbrev global-abbrev-table abbrev word)))
+
+  (advice-add 'jinx--correct-replace :before #'jinx--add-to-abbrev))
 
 
 
@@ -1612,8 +1627,7 @@ From https://github.com/purcell/emacs.d/blob/master/lisp/init-editing-utils.el"
   ((python-ts-mode . eglot-ensure)))
 
 (custom-set-faces
- '(eglot-highlight-symbol-face
-   ((t (:underline "#ccccff")))))
+ '(eglot-highlight-symbol-face ((t (:background "#585858")))))
 
 (use-package pip-requirements)
 

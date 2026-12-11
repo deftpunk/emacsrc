@@ -2167,9 +2167,24 @@ When point is on a misspelled word a few extra bindings:
 
 #+begin_src emacs-lisp
   (use-package jinx
-    :hook (emacs-startup . global-jinx-mode)
+    :hook (prog-mode . jinx-mode)
     :bind (("M-$" . jinx-correct)
-           ("C-M-$" . jinx-languages)))
+           ("C-M-$" . jinx-languages))
+    :config
+    ;; Don't highlight misspelled strings in prog-mode.
+    (setq jinx-exclude-faces
+          '((prog-mode font-lock-string-face)))
+
+    (defun jinx--add-to-abbrev (overlay word)
+      "Add abbreviation to `global-abbrev-table'.
+  The misspelled word is taken from OVERLAY.  WORD is the corrected word."
+      (let ((abbrev (buffer-substring-no-properties
+                     (overlay-start overlay)
+                     (overlay-end overlay))))
+        (message "Abbrev: %s -> %s" abbrev word)
+        (define-abbrev global-abbrev-table abbrev word)))
+
+    (advice-add 'jinx--correct-replace :before #'jinx--add-to-abbrev))
 #+end_src
 
 *** [[https://github.com/jamescherti/kirigami.el][kirigami]]
@@ -2811,8 +2826,7 @@ https://www.jamescherti.com/emacs-eglot-performance/
     ((python-ts-mode . eglot-ensure)))
 
   (custom-set-faces
-   '(eglot-highlight-symbol-face
-     ((t (:underline "#ccccff")))))
+   '(eglot-highlight-symbol-face ((t (:background "#585858")))))
 #+end_src
 
 **** [[https://github.com/emacs-lsp/lsp-mode][lsp-mode]]
