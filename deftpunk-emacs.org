@@ -629,6 +629,15 @@ A zenburn built on modus themes
   (add-hook 'modus-themes-after-load-theme-hook #'my-modus-themes-custom-faces)
 #+end_src
 
+**** [[https://github.com/theorytoe/everforest-Emacs][everforest-emacs]]
+
+An Emacs port of the Everforest Vim/Neovim theme, a low-contrast green-coloured theme.
+
+#+begin_src emacs-lisp
+  (use-package everforest)
+  ;; (Load-theme 'everforest-hard-dark t)
+#+end_src
+
 *** Modeline
 **** [[https://github.com/seagle0128/doom-modeline][Doom modeline]]
 
@@ -2216,6 +2225,34 @@ Display ugly form feed characters as tidy horizontal rules.
   (use-package page-break-lines
     :blackout t
     :hook (text-mode . page-break-lines-mode))
+#+end_src
+
+
+*** [[https://github.com/jdtsmith/speedrect][speedrect]]
+
+Quick key bindings around =rectangle-mark-mode= - makes it easier imo to deal with.
+
+[[https://github.com/jdtsmith/speedrect#using-calc][Using Calc]]
+[[https://github.com/jdtsmith/speedrect#filling-text-within-rectangles][Filling text within rectangles]]
+
+=?= To get help - Full command [[https://github.com/jdtsmith/speedrect#commands][list]]
+
+=O= open with spaces, shifting txt right
+=t= replace rectangle with string
+=k= kill & save
+=d= kill without saving
+=r= delete the rest of the columns, keeping the rectangle
+=w= copy
+=y= yank
+=x= move point around corners
+=l= restore last used rectangle if possible
+=M= multiple-cursors - add cursors at current column
+=u= undo last edit and restart
+=q= exit rectangle-mark-mode
+
+#+begin_src emacs-lisp
+  (use-package speedrect
+    :hoom (after-init . speedrect-mode))
 #+end_src
 
 *** [[https://github.com/bbatsov/super-save/][super-save]]

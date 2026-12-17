@@ -186,6 +186,9 @@
 
 (add-hook 'modus-themes-after-load-theme-hook #'my-modus-themes-custom-faces)
 
+(use-package everforest)
+;; (Load-theme 'everforest-hard-dark t)
+
 (use-package doom-modeline
   :custom
   (doom-modeline-project-detection 'projectile)
@@ -1256,6 +1259,9 @@ The misspelled word is taken from OVERLAY.  WORD is the corrected word."
 (use-package page-break-lines
   :blackout t
   :hook (text-mode . page-break-lines-mode))
+
+(use-package speedrect
+  :hoom (after-init . speedrect-mode))
 
 (use-package super-save
   :blackout " SS"
