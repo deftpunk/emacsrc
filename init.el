@@ -156,6 +156,15 @@
   ;; (nerd-icons-font-family "Symbols Nerd Font Mono")
   )
 
+(defun highlight-selected-window ()
+  "Highlight selected window with a different background color."
+  (walk-windows (lambda (w)
+                  (unless (eq w (selected-window))
+                    (with-current-buffer (window-buffer w)
+                      (buffer-face-set '(:background "#3a3a3a"))))))
+  (buffer-face-set 'default))
+(add-hook 'buffer-list-update-hook 'highlight-selected-window)
+
 (use-package solaire-mode
   :config
   (solaire-global-mode +1))
@@ -186,7 +195,11 @@
 
 (add-hook 'modus-themes-after-load-theme-hook #'my-modus-themes-custom-faces)
 
-(use-package everforest)
+(use-package everforest
+  :ensure (everforest :type git
+                      :host github
+                      :repo "https://github.com/theorytoe/everforest-Emacs"
+                      :branch "master2"))
 ;; (Load-theme 'everforest-hard-dark t)
 
 (use-package doom-modeline
@@ -591,35 +604,6 @@
       show-paren-highlight-openparen t
       show-paren-when-point-inside-paren t
       show-paren-when-point-in-periphery t)
-
-(use-package tab-bar
-  :ensure nil
-  :defer t
-  :custom
-  (tab-bar-close-button-show nil)
-  (tab-bar-new-button-show nil)
-  ;; (tab-bar-tab-hints t)			; Shows the numbers
-  (tab-bar-auto-width nil)
-  (tab-bar-separator " ")
-  ;; (tab-bar-format '(tab-bar-format-tabs-groups
-  ;; 		    tab-bar-format-tabs tab-bar-separator
-  ;; 		    tab-bar-format-add-tab))
-  :hook
-  (after-init . tab-bar-mode))
-
-  (custom-set-faces
-   '(tab-bar
-     ((t (:background "#2b2b2b" :foreground "#A6Accd"))))
-   '(tab-bar-tab
-     ((t (:background "#2b2b2b" :underline t))))
-   '(tab-bar-tab-inactive
-     ((t (;; :background "#232635" ;; uncomment to use this
-	  ;; :box (:line-width 1 :color "#676E95")
-	  ))))
-   '(tab-bar-tab-group-current
-     ((t (:background "#2b2b2b" :foreground "#A6Accd" :underline t))))
-   '(tab-bar-tab-group-inactive
-     ((t (:background "#2b2b2b" :foreground "#777")))))
 
 (setq visual-line-fringe-indicators '(right-curly-arrow))
 (global-visual-line-mode)
@@ -1198,8 +1182,7 @@ know what will take its place."
   :init
   (auto-capitalize-global-mode) ; will capitalize in prog-modes & text-mode only
   :hook
-  ((org-mode . auto-capitalize-org-mode)
-   (markdown-mode . auto-capitalize-mode)))
+  ((markdown-mode . auto-capitalize-mode)))
 
 (use-package expand-region
   :bind ("s-=" . er/expand-region))
@@ -1250,6 +1233,8 @@ The misspelled word is taken from OVERLAY.  WORD is the corrected word."
 
 
 
+(use-package multiple-cursors)
+
 (use-package osx-trash
   :config
   (when (eq system-type 'darwin)
@@ -1261,7 +1246,7 @@ The misspelled word is taken from OVERLAY.  WORD is the corrected word."
   :hook (text-mode . page-break-lines-mode))
 
 (use-package speedrect
-  :hoom (after-init . speedrect-mode))
+  :hook (after-init . speedrect-mode))
 
 (use-package super-save
   :blackout " SS"

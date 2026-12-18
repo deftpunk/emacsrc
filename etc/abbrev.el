@@ -2387,6 +2387,7 @@
     ("homogeneize" "homogenize" nil :count 0)
     ("homogeneized" "homogenized" nil :count 0)
     ("honory" "honorary" nil :count 0)
+    ("hoom" "hook" nil :count 1)
     ("horrifing" "horrifying" nil :count 0)
     ("hosited" "hoisted" nil :count 0)
     ("hospitible" "hospitable" nil :count 0)

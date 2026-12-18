@@ -587,6 +587,21 @@ Other themes based on [[https://github.com/protesilaos/modus-themes][Modus theme
 https://codeberg.org/ashton314/modus-nordic-night (use midnight?)
 https://gitlab.com/magus/modus-catppuccin
 
+**** [[https://emacs.stackexchange.com/questions/24630/is-there-a-way-to-change-color-of-active-windows-fringe/36240#36240][highlight-selected-window]]
+
+Make the window that we are working with more obvious.
+
+#+begin_src emacs-lisp
+  (defun highlight-selected-window ()
+    "Highlight selected window with a different background color."
+    (walk-windows (lambda (w)
+                    (unless (eq w (selected-window))
+                      (with-current-buffer (window-buffer w)
+                        (buffer-face-set '(:background "#3a3a3a"))))))
+    (buffer-face-set 'default))
+  (add-hook 'buffer-list-update-hook 'highlight-selected-window)
+#+end_src
+
 **** [[https://github.com/hlissner/emacs-solaire-mode][solaire-mode]]
 
 An aesthetic plugin designed to visually distinguish "real" buffers (i.e. file-visiting code buffers where you do most of your work) from "unreal" buffers (like popups, sidebars, log buffers, terminals, etc) by giving the latter a slightly different -- often darker -- background.
@@ -634,7 +649,11 @@ A zenburn built on modus themes
 An Emacs port of the Everforest Vim/Neovim theme, a low-contrast green-coloured theme.
 
 #+begin_src emacs-lisp
-  (use-package everforest)
+  (use-package everforest
+    :ensure (everforest :type git
+                        :host github
+                        :repo "https://github.com/theorytoe/everforest-Emacs"
+                        :branch "master2"))
   ;; (Load-theme 'everforest-hard-dark t)
 #+end_src
 
@@ -1225,45 +1244,6 @@ The breadcrumb file will be managed by no-littering
       show-paren-highlight-openparen t
       show-paren-when-point-inside-paren t
       show-paren-when-point-in-periphery t)
-#+end_src
-
-
-*** Tab-bar & tab-groups
-
-Setting up tab-bar & tab-groups somewhat like tmux
-
-Some configuration from: https://www.rahuljuliato.com/posts/emacs-tab-bar-groups
-
-
-#+begin_src emacs-lisp
-  (use-package tab-bar
-    :ensure nil
-    :defer t
-    :custom
-    (tab-bar-close-button-show nil)
-    (tab-bar-new-button-show nil)
-    ;; (tab-bar-tab-hints t)			; Shows the numbers
-    (tab-bar-auto-width nil)
-    (tab-bar-separator " ")
-    ;; (tab-bar-format '(tab-bar-format-tabs-groups
-    ;; 		    tab-bar-format-tabs tab-bar-separator
-    ;; 		    tab-bar-format-add-tab))
-    :hook
-    (after-init . tab-bar-mode))
-
-    (custom-set-faces
-     '(tab-bar
-       ((t (:background "#2b2b2b" :foreground "#A6Accd"))))
-     '(tab-bar-tab
-       ((t (:background "#2b2b2b" :underline t))))
-     '(tab-bar-tab-inactive
-       ((t (;; :background "#232635" ;; uncomment to use this
-  	  ;; :box (:line-width 1 :color "#676E95")
-  	  ))))
-     '(tab-bar-tab-group-current
-       ((t (:background "#2b2b2b" :foreground "#A6Accd" :underline t))))
-     '(tab-bar-tab-group-inactive
-       ((t (:background "#2b2b2b" :foreground "#777")))))
 #+end_src
 
 *** [[https://www.gnu.org/software/emacs/manual/html_node/emacs/Visual-Line-Mode.html][visual-line-mode]]
@@ -2089,8 +2069,7 @@ The main user-facing difference between this package and captain is that this pa
     :init
     (auto-capitalize-global-mode) ; will capitalize in prog-modes & text-mode only
     :hook
-    ((org-mode . auto-capitalize-org-mode)
-     (markdown-mode . auto-capitalize-mode)))
+    ((markdown-mode . auto-capitalize-mode)))
 #+end_src
 
 *** [[https://github.com/magnars/expand-region.el][expand-region]]
@@ -2205,6 +2184,14 @@ https://jointhefreeworld.org/blog/articles/emacs/emacs-folding-kirigami/index.ht
 #+begin_src emacs-lisp
 #+end_src
 
+*** [[https://github.com/magnars/multiple-cursors.el][multiple-cursors]]
+
+Multiple cursors for Emacs
+
+#+begin_src emacs-lisp
+  (use-package multiple-cursors)
+#+end_src
+
 *** [[https://github.com/emacsorphanage/osx-trash][osx-trash]]
 
 Make =delete-by-moving-to-trash= do what we expect on MacOSX. Don't forget to =brew install trash= for better performance.
@@ -2226,7 +2213,6 @@ Display ugly form feed characters as tidy horizontal rules.
     :blackout t
     :hook (text-mode . page-break-lines-mode))
 #+end_src
-
 
 *** [[https://github.com/jdtsmith/speedrect][speedrect]]
 
@@ -2252,7 +2238,7 @@ Quick key bindings around =rectangle-mark-mode= - makes it easier imo to deal wi
 
 #+begin_src emacs-lisp
   (use-package speedrect
-    :hoom (after-init . speedrect-mode))
+    :hook (after-init . speedrect-mode))
 #+end_src
 
 *** [[https://github.com/bbatsov/super-save/][super-save]]
