@@ -1174,6 +1174,7 @@ https://karthinks.com/software/it-bears-repeating/
 
 #+begin_src emacs-lisp
   (repeat-mode +1)
+  (setq repeat-exit-timeout 5)            ; Timeout in 5 sec. of inactivity.
 #+end_src
 
 *** savehist
@@ -2014,11 +2015,20 @@ C-c - <right> winner-redo
 TODO:
 
 #+begin_src emacs-lisp
+  (defun toggle-delete-other-windows ()
+    "Delete other windows in frame if any, or restore previous window config."
+    (interactive)
+    (if (and winner-mode
+             (equal (selected-window) (next-window)))
+        (winner-undo)
+      (delete-other-windows)))
+
   (use-package winner
     :ensure nil
     :custom
     ;; Ignore all the *<name>* buffers by regex.
     (winner-boring-buffers-regexp "^\\*")
+    :bind ("C-x 1" . toggle-delete-other-windows)
     :config
     (winner-mode +1))
 #+end_src
@@ -2806,6 +2816,8 @@ Some stuff for the sideline.
 **** smartparens or lispy &/or electric-pair-mode
 
 **** treesitter
+
+https://emacsredux.com/blog/2026/03/08/customizing-font-lock-in-the-age-of-tree-sitter/
 
 #+begin_src emacs-lisp
   ;; Emacs fetches, installs and compiles missing grammars for you automatically.

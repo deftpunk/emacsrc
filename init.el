@@ -551,6 +551,7 @@
   (recentf-mode +1))
 
 (repeat-mode +1)
+(setq repeat-exit-timeout 5)            ; Timeout in 5 sec. of inactivity.
 
 (use-package savehist
   :ensure nil
@@ -1153,11 +1154,20 @@ know what will take its place."
   (add-to-list 'aw-dispatch-alist '(?w aw-kill-buffer "Delete Buffer"))
   (set-face-attribute 'aw-leading-char-face nil :height 4.0))
 
+(defun toggle-delete-other-windows ()
+  "Delete other windows in frame if any, or restore previous window config."
+  (interactive)
+  (if (and winner-mode
+           (equal (selected-window) (next-window)))
+      (winner-undo)
+    (delete-other-windows)))
+
 (use-package winner
   :ensure nil
   :custom
   ;; Ignore all the *<name>* buffers by regex.
   (winner-boring-buffers-regexp "^\\*")
+  :bind ("C-x 1" . toggle-delete-other-windows)
   :config
   (winner-mode +1))
 
