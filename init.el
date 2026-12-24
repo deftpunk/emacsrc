@@ -120,15 +120,15 @@
 
 ;; Leader key
 (general-create-definer deftpunk-leader-def
-  :keymaps 'override
-  :prefix-map 'deftpunk-leader-map
-  :prefix "s-;")
+  :states '(normal)
+  :prefix "SPC")
 
 ;; local leader
 ;; This allows for finer granularity than hydra-major-mode by binding to individual key maps.
 (general-create-definer deftpunk-local-leader-def
-  :keymaps 'override
-  :prefix "C-;")
+  :states '(normal insert)
+  :prefix ";"
+  :non-normal-prefix "C-;")
 
 (use-package transient)
 
@@ -195,11 +195,11 @@
 
 (add-hook 'modus-themes-after-load-theme-hook #'my-modus-themes-custom-faces)
 
-(use-package everforest
+(use-package everforest-theme
   :ensure (everforest :type git
-                      :host github
-                      :repo "https://github.com/theorytoe/everforest-Emacs"
-                      :branch "master2"))
+                            :host github
+                            :repo "https://github.com/Theory-of-Everything/everforest-emacs.git"
+                            :branch "master2"))
 ;; (Load-theme 'everforest-hard-dark t)
 
 (use-package doom-modeline
@@ -611,10 +611,10 @@
 (blackout 'visual-line-mode)
 
 (use-package crux
-  :commands (crux-smart-line-above)
+  :commands (crux-smart-open-line-above)
   :bind (("C-a" . crux-move-beginning-of-line)
          ("C-k" . crux-smart-kill-line)
-	 ("s-o" . crux-smart-line-above)))
+	 ("s-o" . crux-smart-open-line-above)))
 
 (use-package wizard
   :ensure (wizard
@@ -1039,7 +1039,6 @@
 ;; Turn off flycheck/flymake elisp checker in our Org src blocks for elisp
 ;; Turn on electric-pair-mode
 (defun config-org-src-block ()
-  (lispy-mode)
   (setq-local flycheck-disabled-checkers '(emacs-lisp-checkdoc)))
 
 (add-hook 'org-src-mode-hook #'config-org-src-block)
@@ -1188,6 +1187,113 @@ know what will take its place."
     (setq window-divider-default-right-width 1)
     (window-divider-mode 1)))
 
+(use-package goto-chg)
+
+(use-package goto-line-preview
+  :custom
+  (goto-line-preview-hl-duration 1.25)
+  :config
+  (global-set-key [remap goto-line] 'goto-line-preview))
+
+(use-package undo-fu)
+
+(use-package undo-fu-session
+  :after undo-fu
+  :config
+  (setq undo-fu-session-incompatible-files '("/COMMIT_EDITMSG\\'" "/git-rebase-todo\\'"))
+  (undo-fu-session-global-mode))
+(elpaca-wait)
+
+(use-package vundo
+  :custom
+  (vundo-glyph-alist vundo-unicode-symbols)
+  (vundo-compact-display t)
+  (set-face-attribute 'vundo-default nil
+                      :font "FiraCode Nerd Font Mono"
+                      :family "FireCode Nerd Font")
+  :hook (after-init . vundo-popup-mode))
+
+(use-package evil
+  :ensure t
+  :init
+  (setq evil-want-integration   t         ; This is optional since it's already set to t by default.
+	    evil-set-initial-state  'normal   ; Initial state should always be "normal"
+	    evil-want-Y-yank-to-eol t         ; Y yanks to end of the line.
+        evil-want-C-u-scroll t
+        evil-want-C-w-delete t
+        evil-esc-delay 0
+        evil-toggle-key "s-z"
+        evil-want-C-i-jump t
+	    evil-want-keybinding    nil
+	    evil-split-window-below t         ; Always split windows below
+	    evil-split-window-right t         ; Always split windows to the right.
+	    )
+  :config
+  (evil-mode 1))
+
+(elpaca-wait)
+
+(use-package evil-collection
+  :after evil
+  :ensure t
+  :custom
+  (evil-collection-unimpaired-want-repeat-mode-integration t)
+  :config
+  (with-eval-after-load 'evil-collection-unimpaired
+    (blackout 'evil-collection-unimpaired-mode))
+  (evil-collection-init))
+
+(elpaca-wait)
+
+(use-package evil-args
+  :after evil
+  :config
+  ; bind evil-args text objects
+  (define-key evil-inner-text-objects-map "a" 'evil-inner-arg)
+  (define-key evil-outer-text-objects-map "a" 'evil-outer-arg)
+
+  ;; TODO: Perhaps there is a way to integrate this with f/t & F/T
+  ;; ;; bind evil-forward/backward-args
+  ;; (define-key evil-normal-state-map "L" 'evil-forward-arg)
+  ;; (define-key evil-normal-state-map "H" 'evil-backward-arg)
+  ;; (define-key evil-motion-state-map "L" 'evil-forward-arg)
+  ;; (define-key evil-motion-state-map "H" 'evil-backward-arg)
+
+  ;; bind evil-jump-out-args
+  (define-key evil-normal-state-map "K" 'evil-jump-out-args))
+
+(use-package evil-goggles
+  :config
+  (evil-goggles-mode)
+
+  ;; optionally use diff-mode's faces; as a result, deleted text
+  ;; will be highlighed with `diff-removed` face which is typically
+  ;; some red color (as defined by the color theme)
+  ;; other faces such as `diff-added` will be used for other actions
+  (evil-goggles-use-diff-faces))
+
+(use-package evil-cleverparens
+  :after (evil smartparens)
+  :hook
+  ((clojure-mode . evil-cleverparens-mode)
+   (emacs-lisp-mode . evil-cleverparens-mode)
+   (lisp-interaction-mode . evil-cleverparens-mode)
+   (sly-mrepl-mode . evil-cleverparens-mode)))
+
+(use-package evil-lion
+  :after evil
+  :config
+  (evil-lion-mode))
+
+(use-package evil-owl
+  :config
+  (setq evil-owl-display-method 'posframe
+        evil-owl-extra-posframe-args '(:width 50 :height 20)
+        evil-owl-max-string-length 50)
+  (evil-owl-mode))
+
+(use-package targets)
+
 (use-package auto-capitalize
   :init
   (auto-capitalize-global-mode) ; will capitalize in prog-modes & text-mode only
@@ -1255,6 +1361,56 @@ The misspelled word is taken from OVERLAY.  WORD is the corrected word."
   :blackout t
   :hook (text-mode . page-break-lines-mode))
 
+(use-package smart-hungry-delete
+  :bind (:map prog-mode-map
+         ("<backspace>" .
+          smart-hungry-delete-backward-char)
+         ("C-d" .
+          smart-hungry-delete-forward-char))
+  :hook ((prog-mode .
+          smart-hungry-delete-default-prog-mode-hook)
+         (c-mode-common .
+          smart-hungry-delete-default-c-mode-common-hook)
+         (python-mode .
+          smart-hungry-delete-default-c-mode-common-hook)
+         (text-mode .
+          smart-hungry-delete-default-text-mode-hook)))
+
+(use-package smartparens
+  :commands (sp-local-pair)
+  :hook
+  ((python-base-mode . smartparens-strict-mode)
+   (rust-ts-mode . smartparens-strict-mode))
+  :config
+  ;; load the default smartparens rules for various languages.
+  (require 'smartparens-config)
+
+  ;; Overlays are too distracting and not terribly helpful. show-parens does
+  ;; this for us already (and is faster), so...
+  (setq sp-highlight-pair-overlay nil
+        sp-highlight-wrap-overlay nil
+        sp-highlight-wrap-tag-overlay nil)
+
+  ;; The default is 100, because smartparen's scans are relatively expensive
+  ;; (especially with large pair lists for some modes), we reduce it, as a
+  ;; better compromise between performance and accuracy.
+  (setq sp-max-prefix-length 25)
+  ;; No pair has any business being longer than 4 characters; if they must, set
+  ;; it buffer-locally. It's less work for smartparens.
+  (setq sp-max-pair-length 4)
+  ;; This isn't always smart enough to determine when we're in a string or not.
+  ;; See https://github.com/Fuco1/smartparens/issues/783.
+  (setq sp-escape-quotes-after-insert nil)
+
+  ;; Silence some harmless but annoying echo-area spam
+  (dolist (key '(:unmatched-expression :no-matching-tag))
+    (setf (alist-get key sp-message-alist) nil))
+
+  ;; You're likely writing lisp in the minibuffer, therefore, disable these
+  ;; quote pairs, which lisps doesn't use for strings:
+  (sp-local-pair 'minibuffer-inactive-mode "'" nil :actions nil)
+  (sp-local-pair 'minibuffer-inactive-mode "`" nil :actions nil))
+
 (use-package speedrect
   :hook (after-init . speedrect-mode))
 
@@ -1268,15 +1424,6 @@ The misspelled word is taken from OVERLAY.  WORD is the corrected word."
   ;; Disable the built-in auto-save (backup files) since super-save handles it
   (setq auto-save-default nil)
   (super-save-mode +1))
-
-(use-package undo-fu)
-
-(use-package undo-fu-session
-  :after undo-fu
-  :config
-  (setq undo-fu-session-incompatible-files '("/COMMIT_EDITMSG\\'" "/git-rebase-todo\\'"))
-  (undo-fu-session-global-mode))
-(elpaca-wait)
 
 (global-unset-key (kbd "M-u"))
 (use-package unfill
@@ -1295,6 +1442,18 @@ The misspelled word is taken from OVERLAY.  WORD is the corrected word."
 
 (with-eval-after-load 'ws-butler
   (blackout 'ws-butler-mode))
+
+(use-package treemacs
+  :custom
+  (treemacs-project-follow-cleanup t))
+
+(use-package treemacs-evil
+  :after (treemacs evil)
+  :bind (:map evil-treemacs-state-map
+              ("TAB" . treemacs-TAB-action)))
+
+(use-package treemacs-projectile
+  :after (treemacs evil))
 
 (use-package projectile
   :blackout " Prj"
@@ -1317,6 +1476,7 @@ The misspelled word is taken from OVERLAY.  WORD is the corrected word."
   (after-init . projectile-mode))
 
 (use-package consult-projectile
+  :after (consult projectile)
   :ensure (consult-projectile :type git
                               :host gitlab
                               :repo "OlMon/consult-projectile"
@@ -1363,6 +1523,7 @@ From https://github.com/purcell/emacs.d/blob/master/lisp/init-editing-utils.el"
   :init (ace-link-setup-default))
 
 (use-package avy
+  :ensure nil                           ; This will be installed by ace-windows
   :commands (avy-goto-char-timer avy-goto-char-in-line)
   :bind (("C-j" . avy-goto-char-timer)
          ("s-f" . avy-goto-char-in-line))
@@ -1451,6 +1612,8 @@ From https://github.com/purcell/emacs.d/blob/master/lisp/init-editing-utils.el"
   :general
   (deftpunk-leader-def
     "gg" '("Magit" . magit)
+    "gb" '("Magit blame" . magit-blame)
+    "gl" '("Magit log current buffer" . magit-log-current)
     "gs" '("Magit status" . magit-status))
   :init
   (if IS-MAC
@@ -1506,6 +1669,13 @@ From https://github.com/purcell/emacs.d/blob/master/lisp/init-editing-utils.el"
   (prog-mode    . colorful-mode)
   (conf-mode    . colorful-mode))
 
+(use-package electric-operator
+  :custom
+  (electric-operator-add-rules-for-mode 'python-mode
+                                        (cons "->" " -> ")
+                                        (cons "=>" " => "))
+  :hook ((python-mode rustic-mode sql-mode) . electric-operator-mode))
+
 (use-package fill-function-arguments
   :hook
   ((prog-mode . (lambda ()
@@ -1551,20 +1721,6 @@ From https://github.com/purcell/emacs.d/blob/master/lisp/init-editing-utils.el"
   ;; Useful when you want to control the display of the errors yourself.
   ;; NOTE: Map the function `flyover-flash-error-at-point` to a convenient key.
   (flyover-display-mode 'show-only-on-request))
-
-(use-package lispy
-  :ensure (:host github :repo "enzuru/lispy")
-  :hook
-  ((emacs-lisp-mode . lispy-mode)
-   (ielm-mode . lispy-mode)
-   (lisp-mode . lispy-mode)
-   (lisp-interaction-mode . lispy-mode)
-   (sly-mrepl-mode . lispy-mode)
-   (cider-repl-mode . lispy-mode)
-   (clojure-mode . lispy-mode)
-   (clojure-ts-mode . lispy-mode))
-  :custom
-  (lispy-visit-method 'projectile))
 
 (use-package tree-guide
   :ensure (tree-guide :type git
@@ -1675,6 +1831,7 @@ From https://github.com/purcell/emacs.d/blob/master/lisp/init-editing-utils.el"
   :custom
   (ghostel-timer-delay 0.01)
   (ghostel-max-scrollback (* 1024 1024))
+  (ghostel-shell-command-global-mode 1) ; advises shell-command so that every async-shell-command runs through ghostel.
   :config
   (defun my/ghostel-send-C-k-and-kill ()
     "Send `C-k' to ghostel.
@@ -1736,6 +1893,10 @@ Like normal Emacs `C-k'.  Kill to end of line and put content in kill-ring."
          ("m" . consult-ghostel-project)
          :map ghostel-semi-char-mode-map
          ("C-c h" . consult-ghostel-history)))
+
+(use-package evil-ghostel
+  :after (ghostel evil)
+  :hook (ghostel-mode . evil-ghostel-mode))
 
 ;; Trying out matching parens
 ;; https://www.gnu.org/software/emacs/manual/html_node/efaq/Matching-parentheses.html
@@ -1818,6 +1979,68 @@ The DWIM behaviour of this command is as follows:
 ;; Some final remapping of Escape to "Quit"
 
 (global-set-key (kbd "<escape>") #'prot/keyboard-quit-dwim)
+
+(deftpunk-leader-def 'normal 'override
+  "d" 'dired
+  "f" 'find-file                        ; TODO: Use projectile-find-file if in a project
+  "i" 'consult-buffer
+  "m" 'consult-ghostel
+  "p" 'projectile-command-map
+  "q" 'save-buffers-kill-terminal
+  "r" 'consult-rg
+  "s" 'consult-line
+  "tn" 'treemacs
+  "w" 'save-buffer
+  "-" 'ace-window
+  )
+
+(general-define-key
+ :states 'normal
+ ;; run the macro in the q register
+ "Q" "@q"
+ "U" 'undo-fu-only-redo
+ "Y" "yg_"
+
+ ;; Any 'g'/'goto' global commands
+ "gs" 'evil-avy-goto-char-timer
+ ;; TODO: modify gx to use - org-open-at-point
+
+ ;; Evil doesn't allow you to overload like Vim/Neovim do.  So this fails because s is not a prefix key.
+ ;; But 'v' gets blown away and doesn't fail with the same error???
+ ;; "ss" 'deftpunk:split-horizontally-recenter
+ ;; "vv" 'deftpunk:split-vertically-recenter
+
+ )
+
+;; Add some bindings to the window "C-w <something" map.
+;; Thu Nov 22 22:54:18 2018 - we have to bind evil-window-map this way, as
+;; opposed to using general.el to this to work(??)
+(define-key evil-window-map "b" 'balance-windows)          ; replaces evil-window-bottom-right.
+(define-key evil-window-map "d" 'ace-delete-window)        ; was unused
+(define-key evil-window-map "f" 'make-frame)               ; was unused
+(define-key evil-window-map "i" 'ace-maximize-window)      ; was unused
+(define-key evil-window-map "r" 'winner-redo)              ; replaces evil-window-rotate-downwards
+(define-key evil-window-map "u" 'winner-undo)              ; was unused
+(define-key evil-window-map "-" 'ace-window)               ; was unused
+
+;; Some easy window moving keys
+;; Thrs Nov 22 2018 9:54:34 - for some reason I had to use the define-key mapping scheme in order to
+;; get this to work(?)
+(global-unset-key  (kbd "C-j"))
+(global-unset-key  (kbd "C-k"))
+(global-unset-key  (kbd "C-l"))
+(global-unset-key (kbd "C-h"))
+(define-key evil-normal-state-map (kbd "C-j") 'windmove-down)
+(define-key evil-normal-state-map (kbd "C-k") 'windmove-up)
+(define-key evil-normal-state-map (kbd "C-h") 'windmove-left)
+(define-key evil-normal-state-map (kbd "C-l") 'windmove-right)
+
+;; Use visual line motions even outside of visual-line-mode buffers
+(evil-global-set-key 'motion "j" 'evil-next-visual-line)
+(evil-global-set-key 'motion "k" 'evil-previous-visual-line)
+
+;; Combine avy with d, y, c motions
+(evil-global-set-key 'motion "f" 'evil-avy-goto-char-in-line)
 
 (use-package key-chord
  :commands (key-chord-define-global)
