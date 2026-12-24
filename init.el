@@ -120,15 +120,12 @@
 
 ;; Leader key
 (general-create-definer deftpunk-leader-def
-  :states '(normal)
-  :prefix "SPC")
+  :prefix "s-;")
 
 ;; local leader
 ;; This allows for finer granularity than hydra-major-mode by binding to individual key maps.
 (general-create-definer deftpunk-local-leader-def
-  :states '(normal insert)
-  :prefix ";"
-  :non-normal-prefix "C-;")
+  :prefix "C-;")
 
 (use-package transient)
 
@@ -1187,116 +1184,7 @@ know what will take its place."
     (setq window-divider-default-right-width 1)
     (window-divider-mode 1)))
 
-(use-package goto-chg)
-
-(use-package goto-line-preview
-  :custom
-  (goto-line-preview-hl-duration 1.25)
-  :config
-  (global-set-key [remap goto-line] 'goto-line-preview))
-
-(use-package undo-fu)
-
-(use-package undo-fu-session
-  :after undo-fu
-  :config
-  (setq undo-fu-session-incompatible-files '("/COMMIT_EDITMSG\\'" "/git-rebase-todo\\'"))
-  (undo-fu-session-global-mode))
-(elpaca-wait)
-
-(use-package vundo
-  :custom
-  (vundo-glyph-alist vundo-unicode-symbols)
-  (vundo-compact-display t)
-  (set-face-attribute 'vundo-default nil
-                      :font "FiraCode Nerd Font Mono"
-                      :family "FireCode Nerd Font")
-  :hook (after-init . vundo-popup-mode))
-
-(use-package evil
-  :ensure t
-  :init
-  (setq evil-want-integration   t         ; This is optional since it's already set to t by default.
-	    evil-set-initial-state  'normal   ; Initial state should always be "normal"
-	    evil-want-Y-yank-to-eol t         ; Y yanks to end of the line.
-        evil-want-C-u-scroll t
-        evil-want-C-w-delete t
-        evil-esc-delay 0
-        evil-toggle-key "s-z"
-        evil-want-C-i-jump t
-	    evil-want-keybinding    nil
-	    evil-split-window-below t         ; Always split windows below
-	    evil-split-window-right t         ; Always split windows to the right.
-	    )
-  :config
-  (evil-mode 1))
-
-(elpaca-wait)
-
-(use-package evil-collection
-  :after evil
-  :ensure t
-  :custom
-  (evil-collection-unimpaired-want-repeat-mode-integration t)
-  :config
-  (with-eval-after-load 'evil-collection-unimpaired
-    (blackout 'evil-collection-unimpaired-mode))
-  (evil-collection-init))
-
-(elpaca-wait)
-
-(use-package evil-args
-  :after evil
-  :config
-  ; bind evil-args text objects
-  (define-key evil-inner-text-objects-map "a" 'evil-inner-arg)
-  (define-key evil-outer-text-objects-map "a" 'evil-outer-arg)
-
-  ;; TODO: Perhaps there is a way to integrate this with f/t & F/T
-  ;; ;; bind evil-forward/backward-args
-  ;; (define-key evil-normal-state-map "L" 'evil-forward-arg)
-  ;; (define-key evil-normal-state-map "H" 'evil-backward-arg)
-  ;; (define-key evil-motion-state-map "L" 'evil-forward-arg)
-  ;; (define-key evil-motion-state-map "H" 'evil-backward-arg)
-
-  ;; bind evil-jump-out-args
-  (define-key evil-normal-state-map "K" 'evil-jump-out-args))
-
-(use-package evil-goggles
-  :config
-  (evil-goggles-mode)
-
-  ;; optionally use diff-mode's faces; as a result, deleted text
-  ;; will be highlighed with `diff-removed` face which is typically
-  ;; some red color (as defined by the color theme)
-  ;; other faces such as `diff-added` will be used for other actions
-  (evil-goggles-use-diff-faces))
-
-(use-package evil-cleverparens
-  :after (evil smartparens)
-  :hook
-  ((clojure-mode . evil-cleverparens-mode)
-   (emacs-lisp-mode . evil-cleverparens-mode)
-   (lisp-interaction-mode . evil-cleverparens-mode)
-   (sly-mrepl-mode . evil-cleverparens-mode)))
-
-(use-package evil-lion
-  :after evil
-  :config
-  (evil-lion-mode))
-
-(use-package evil-owl
-  :config
-  (setq evil-owl-display-method 'posframe
-        evil-owl-extra-posframe-args '(:width 50 :height 20)
-        evil-owl-max-string-length 50)
-  (evil-owl-mode))
-
-(use-package targets)
-
 (use-package auto-capitalize
-  :init
-  (auto-capitalize-global-mode) ; will capitalize in prog-modes & text-mode only
   :hook
   ((markdown-mode . auto-capitalize-mode)))
 
@@ -1429,6 +1317,15 @@ The misspelled word is taken from OVERLAY.  WORD is the corrected word."
 (use-package unfill
   :bind
   (("M-u" . unfill-toggle)))
+
+(use-package vundo
+  :custom
+  (vundo-glyph-alist vundo-unicode-symbols)
+  (vundo-compact-display t)
+  (set-face-attribute 'vundo-default nil
+                      :font "FiraCode Nerd Font Mono"
+                      :family "FireCode Nerd Font")
+  :hook (after-init . vundo-popup-mode))
 
 (use-package ws-butler
   :blackout t
@@ -1993,54 +1890,6 @@ The DWIM behaviour of this command is as follows:
   "w" 'save-buffer
   "-" 'ace-window
   )
-
-(general-define-key
- :states 'normal
- ;; run the macro in the q register
- "Q" "@q"
- "U" 'undo-fu-only-redo
- "Y" "yg_"
-
- ;; Any 'g'/'goto' global commands
- "gs" 'evil-avy-goto-char-timer
- ;; TODO: modify gx to use - org-open-at-point
-
- ;; Evil doesn't allow you to overload like Vim/Neovim do.  So this fails because s is not a prefix key.
- ;; But 'v' gets blown away and doesn't fail with the same error???
- ;; "ss" 'deftpunk:split-horizontally-recenter
- ;; "vv" 'deftpunk:split-vertically-recenter
-
- )
-
-;; Add some bindings to the window "C-w <something" map.
-;; Thu Nov 22 22:54:18 2018 - we have to bind evil-window-map this way, as
-;; opposed to using general.el to this to work(??)
-(define-key evil-window-map "b" 'balance-windows)          ; replaces evil-window-bottom-right.
-(define-key evil-window-map "d" 'ace-delete-window)        ; was unused
-(define-key evil-window-map "f" 'make-frame)               ; was unused
-(define-key evil-window-map "i" 'ace-maximize-window)      ; was unused
-(define-key evil-window-map "r" 'winner-redo)              ; replaces evil-window-rotate-downwards
-(define-key evil-window-map "u" 'winner-undo)              ; was unused
-(define-key evil-window-map "-" 'ace-window)               ; was unused
-
-;; Some easy window moving keys
-;; Thrs Nov 22 2018 9:54:34 - for some reason I had to use the define-key mapping scheme in order to
-;; get this to work(?)
-(global-unset-key  (kbd "C-j"))
-(global-unset-key  (kbd "C-k"))
-(global-unset-key  (kbd "C-l"))
-(global-unset-key (kbd "C-h"))
-(define-key evil-normal-state-map (kbd "C-j") 'windmove-down)
-(define-key evil-normal-state-map (kbd "C-k") 'windmove-up)
-(define-key evil-normal-state-map (kbd "C-h") 'windmove-left)
-(define-key evil-normal-state-map (kbd "C-l") 'windmove-right)
-
-;; Use visual line motions even outside of visual-line-mode buffers
-(evil-global-set-key 'motion "j" 'evil-next-visual-line)
-(evil-global-set-key 'motion "k" 'evil-previous-visual-line)
-
-;; Combine avy with d, y, c motions
-(evil-global-set-key 'motion "f" 'evil-avy-goto-char-in-line)
 
 (use-package key-chord
  :commands (key-chord-define-global)

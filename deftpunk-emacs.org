@@ -513,15 +513,12 @@ Better management of some keybindings.
 
   ;; Leader key
   (general-create-definer deftpunk-leader-def
-    :states '(normal)
-    :prefix "SPC")
+    :prefix "s-;")
 
   ;; local leader
   ;; This allows for finer granularity than hydra-major-mode by binding to individual key maps.
   (general-create-definer deftpunk-local-leader-def
-    :states '(normal insert)
-    :prefix ";"
-    :non-normal-prefix "C-;")
+    :prefix "C-;")
 #+end_src
 
 *** [[https://github.com/magit/transient][transient]]
@@ -2070,229 +2067,6 @@ There are also the following minor modes:
       (window-divider-mode 1)))
 #+end_src
 
-** Evil
-
-*** Evil dependencies
-
-**** [[https://github.com/emacs-evil/goto-chg][goto-chg]]
-
-Go to the point of the most recent edit in the buffer.
-
-#+begin_src emacs-lisp
-  (use-package goto-chg)
-#+end_src
-
-**** [[https://github.com/emacs-vs/goto-line-preview][goto-line-preview]]
-
-Preview a line when executing =goto-line= command.
-
-#+begin_src emacs-lisp
-  (use-package goto-line-preview
-    :custom
-    (goto-line-preview-hl-duration 1.25)
-    :config
-    (global-set-key [remap goto-line] 'goto-line-preview))
-#+end_src
-
-**** [[https://github.com/emacsmirror/undo-fu][undo-fu]]
-
-Simple, stable linear undo with redo for Emacs.
-
-#+begin_src emacs-lisp :name undo-fu
-  (use-package undo-fu)
-#+end_src
-
-**** [[https://github.com/emacsmirror/undo-fu-session][undo-fu-session]]
-
-#+begin_src emacs-lisp :name unfo-fu-session
- (use-package undo-fu-session
-   :after undo-fu
-   :config
-   (setq undo-fu-session-incompatible-files '("/COMMIT_EDITMSG\\'" "/git-rebase-todo\\'"))
-   (undo-fu-session-global-mode))
- (elpaca-wait)
-#+end_src
-
-**** [[https://github.com/casouri/vundo][vundo]]
-
-Display undo history as a tree.
-
-To use vundo,
-type M-x vundo RET in the buffer you want to undo. An undo tree buffer
-should pop up. To move around, type:
-
-  f   to go forward
-  b   to go backward
-
-  n   to go to the node below when you at a branching point
-  p   to go to the node above
-
-  a   to go back to the last branching point
-  w   to go to the beginning of the next stem/branch
-  e   to go forward to the end/tip of the branch
-  l   to go to the last saved node
-  r   to go to the next saved node
-
-  m   to mark the current node for diff
-  u   to unmark the marked node
-  d   to show a diff between the marked (or parent) and current nodes
-
-  q   to quit, you can also type C-g
-
-#+begin_src emacs-lisp
-  (use-package vundo
-    :custom
-    (vundo-glyph-alist vundo-unicode-symbols)
-    (vundo-compact-display t)
-    (set-face-attribute 'vundo-default nil
-                        :font "FiraCode Nerd Font Mono"
-                        :family "FireCode Nerd Font")
-    :hook (after-init . vundo-popup-mode))
-#+end_src
-
-*** [[https://evil.readthedocs.io/en/latest/index.html][Evil Configuration]]
-
-#+begin_src emacs-lisp
-  (use-package evil
-    :ensure t
-    :init
-    (setq evil-want-integration   t         ; This is optional since it's already set to t by default.
-  	    evil-set-initial-state  'normal   ; Initial state should always be "normal"
-  	    evil-want-Y-yank-to-eol t         ; Y yanks to end of the line.
-          evil-want-C-u-scroll t
-          evil-want-C-w-delete t
-          evil-esc-delay 0
-          evil-toggle-key "s-z"
-          evil-want-C-i-jump t
-  	    evil-want-keybinding    nil
-  	    evil-split-window-below t         ; Always split windows below
-  	    evil-split-window-right t         ; Always split windows to the right.
-  	    )
-    :config
-    (evil-mode 1))
-
-  (elpaca-wait)
-#+end_src
-
-*** evil-collection
-
-#+begin_src emacs-lisp
-  (use-package evil-collection
-    :after evil
-    :ensure t
-    :custom
-    (evil-collection-unimpaired-want-repeat-mode-integration t)
-    :config
-    (with-eval-after-load 'evil-collection-unimpaired
-      (blackout 'evil-collection-unimpaired-mode))
-    (evil-collection-init))
-
-  (elpaca-wait)
-  #+end_src
-
-*** Evil extensions
-**** [[https://github.com/wcsmith/evil-args][evil-args]]
-
-Motions and text objects for delimited (, & ;) arguments
-
-=caa= transforms an argument
-=daa= deletes an argument
-
-#+begin_src emacs-lisp
-  (use-package evil-args
-    :after evil
-    :config
-    ; bind evil-args text objects
-    (define-key evil-inner-text-objects-map "a" 'evil-inner-arg)
-    (define-key evil-outer-text-objects-map "a" 'evil-outer-arg)
-
-    ;; TODO: Perhaps there is a way to integrate this with f/t & F/T
-    ;; ;; bind evil-forward/backward-args
-    ;; (define-key evil-normal-state-map "L" 'evil-forward-arg)
-    ;; (define-key evil-normal-state-map "H" 'evil-backward-arg)
-    ;; (define-key evil-motion-state-map "L" 'evil-forward-arg)
-    ;; (define-key evil-motion-state-map "H" 'evil-backward-arg)
-
-    ;; bind evil-jump-out-args
-    (define-key evil-normal-state-map "K" 'evil-jump-out-args))
-#+end_src
-
-**** evil-goggles
-
-[[https://github.com/edkolev/evil-goggles][evil-goggles]] Display a visual hint when editing with evil.
-
-#+begin_src emacs-lisp :name evil-goggles
-(use-package evil-goggles
-  :config
-  (evil-goggles-mode)
-
-  ;; optionally use diff-mode's faces; as a result, deleted text
-  ;; will be highlighed with `diff-removed` face which is typically
-  ;; some red color (as defined by the color theme)
-  ;; other faces such as `diff-added` will be used for other actions
-  (evil-goggles-use-diff-faces))
-#+end_src
-
-**** [[https://github.com/emacs-evil/evil-cleverparens][evil-cleverparens]]
-
-NOTE: We want to use this for Lisp languages only.
-
-#+begin_src emacs-lisp
-  (use-package evil-cleverparens
-    :after (evil smartparens)
-    :hook
-    ((clojure-mode . evil-cleverparens-mode)
-     (emacs-lisp-mode . evil-cleverparens-mode)
-     (lisp-interaction-mode . evil-cleverparens-mode)
-     (sly-mrepl-mode . evil-cleverparens-mode)))
-#+end_src
-
-**** [[https://github.com/edkolev/evil-lion][evil-lion]]
-
-Evil align operator, port of vim-lion by Tom McDonald (https://github.com/tommcdo/vim-lion)
-
-This package provides gl and gL align operators: gl MOTION CHAR and right-align gL MOTION CHAR.
-
-Use CHAR / to enter regular expression if a single character wouldn't suffice.
-
-Use CHAR RET to align with align.el's default rules for the active major mode.
-
-The above call will install "gl" evil operator, which is used as:
-  gl TEXT-OBJECT SEPARATOR
-for example,
-  gl ip =
-will align the paragraph on = signs
-
-#+begin_src emacs-lisp :name evil-lion
-  (use-package evil-lion
-    :after evil
-    :config
-    (evil-lion-mode))
-#+end_src
-
-**** [[https://github.com/mamapanda/evil-owl][evil-owl]]
-
-Allows you to view registers and marks before using them.
-
-Press q, @, ​"​, C-r, m, ​'​, or ` to view the popup, press C-f or C-b to scroll it, and input a register or mark to make the popup disappear.
-
-#+begin_src emacs-lisp :name evil-owl
-  (use-package evil-owl
-    :config
-    (setq evil-owl-display-method 'posframe
-          evil-owl-extra-posframe-args '(:width 50 :height 20)
-          evil-owl-max-string-length 50)
-    (evil-owl-mode))
-#+end_src
-
-**** [[https://github.com/noctuid/targets.el][targets]]
-
-This package is like a combination of the targets, TextObjectify, anyblock, and expand-region vim plugins.
-
-#+begin_src emacs-lisp :name targets
-  (use-package targets)
-#+end_src
-
 ** Miscellaneous utilities
 *** [[https://github.com/abdulnafe-t/auto-capitalize.el][auto-capitalize]]
 
@@ -2304,8 +2078,6 @@ The main user-facing difference between this package and captain is that this pa
 
 #+begin_src emacs-lisp
   (use-package auto-capitalize
-    :init
-    (auto-capitalize-global-mode) ; will capitalize in prog-modes & text-mode only
     :hook
     ((markdown-mode . auto-capitalize-mode)))
 #+end_src
@@ -2570,6 +2342,43 @@ Funtions providing the inverse of =fill-paragraph= & =fill-region= .  I most car
   (use-package unfill
     :bind
     (("M-u" . unfill-toggle)))
+#+end_src
+
+*** [[https://github.com/casouri/vundo][vundo]]
+
+Display undo history as a tree.
+
+To use vundo,
+type M-x vundo RET in the buffer you want to undo. An undo tree buffer
+should pop up. To move around, type:
+
+  f   to go forward
+  b   to go backward
+
+  n   to go to the node below when you at a branching point
+  p   to go to the node above
+
+  a   to go back to the last branching point
+  w   to go to the beginning of the next stem/branch
+  e   to go forward to the end/tip of the branch
+  l   to go to the last saved node
+  r   to go to the next saved node
+
+  m   to mark the current node for diff
+  u   to unmark the marked node
+  d   to show a diff between the marked (or parent) and current nodes
+
+  q   to quit, you can also type C-g
+
+#+begin_src emacs-lisp
+  (use-package vundo
+    :custom
+    (vundo-glyph-alist vundo-unicode-symbols)
+    (vundo-compact-display t)
+    (set-face-attribute 'vundo-default nil
+                        :font "FiraCode Nerd Font Mono"
+                        :family "FireCode Nerd Font")
+    :hook (after-init . vundo-popup-mode))
 #+end_src
 
 *** [[https://github.com/lewang/ws-butler][ws-butler]]
@@ -3306,7 +3115,6 @@ Generate a table of contents for a markdown document.
   (use-package markdown-toc)
 #+end_src
 
-
 ** Ansible
 
 *** ansible-doc
@@ -3521,7 +3329,7 @@ The DWIM behaviour of this command is as follows:
 (global-set-key (kbd "<escape>") #'prot/keyboard-quit-dwim)
 #+end_src
 
-*** Evil leader keybindings
+*** Leader keybindings
 
 #+begin_src emacs-lisp
   (deftpunk-leader-def 'normal 'override
@@ -3539,60 +3347,6 @@ The DWIM behaviour of this command is as follows:
     )
 #+end_src
 
-*** Normal mode
-
-Normal mode keybindings that I make for myself.
-
-#+begin_src emacs-lisp :name normal-state
-  (general-define-key
-   :states 'normal
-   ;; run the macro in the q register
-   "Q" "@q"
-   "U" 'undo-fu-only-redo
-   "Y" "yg_"
-
-   ;; Any 'g'/'goto' global commands
-   "gs" 'evil-avy-goto-char-timer
-   ;; TODO: modify gx to use - org-open-at-point
-
-   ;; Evil doesn't allow you to overload like Vim/Neovim do.  So this fails because s is not a prefix key.
-   ;; But 'v' gets blown away and doesn't fail with the same error???
-   ;; "ss" 'deftpunk:split-horizontally-recenter
-   ;; "vv" 'deftpunk:split-vertically-recenter
-
-   )
-
-  ;; Add some bindings to the window "C-w <something" map.
-  ;; Thu Nov 22 22:54:18 2018 - we have to bind evil-window-map this way, as
-  ;; opposed to using general.el to this to work(??)
-  (define-key evil-window-map "b" 'balance-windows)          ; replaces evil-window-bottom-right.
-  (define-key evil-window-map "d" 'ace-delete-window)        ; was unused
-  (define-key evil-window-map "f" 'make-frame)               ; was unused
-  (define-key evil-window-map "i" 'ace-maximize-window)      ; was unused
-  (define-key evil-window-map "r" 'winner-redo)              ; replaces evil-window-rotate-downwards
-  (define-key evil-window-map "u" 'winner-undo)              ; was unused
-  (define-key evil-window-map "-" 'ace-window)               ; was unused
-
-  ;; Some easy window moving keys
-  ;; Thrs Nov 22 2018 9:54:34 - for some reason I had to use the define-key mapping scheme in order to
-  ;; get this to work(?)
-  (global-unset-key  (kbd "C-j"))
-  (global-unset-key  (kbd "C-k"))
-  (global-unset-key  (kbd "C-l"))
-  (global-unset-key (kbd "C-h"))
-  (define-key evil-normal-state-map (kbd "C-j") 'windmove-down)
-  (define-key evil-normal-state-map (kbd "C-k") 'windmove-up)
-  (define-key evil-normal-state-map (kbd "C-h") 'windmove-left)
-  (define-key evil-normal-state-map (kbd "C-l") 'windmove-right)
-
-  ;; Use visual line motions even outside of visual-line-mode buffers
-  (evil-global-set-key 'motion "j" 'evil-next-visual-line)
-  (evil-global-set-key 'motion "k" 'evil-previous-visual-line)
-
-  ;; Combine avy with d, y, c motions
-  (evil-global-set-key 'motion "f" 'evil-avy-goto-char-in-line)
-
-#+end_src
 *** [[https://github.com/emacsorphanage/key-chord][key-chord]]
 
 Support for mapping a pair of simultaneously pressed keys to a command and for mapping the same key being pressed twice in quick succession to a command.
